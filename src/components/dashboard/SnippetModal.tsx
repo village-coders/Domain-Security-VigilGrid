@@ -66,7 +66,7 @@ await fetch("${origin}/api/ingest/login", {
                 Telemetry Integration — {domain.hostname}
               </h2>
               <p className="text-xs font-mono text-slate-400">
-                Stream real login events to TraceGuard&apos;s anomaly engine
+                Stream real login events to AccessGuard&apos;s anomaly engine
               </p>
             </div>
           </div>

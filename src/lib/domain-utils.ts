@@ -25,11 +25,11 @@ export function normalizeDomain(input: string): string | null {
 }
 
 export function generateDomainApiKey(): string {
-  return `tg_live_${crypto.randomBytes(20).toString("hex")}`;
+  return `ag_live_${crypto.randomBytes(20).toString("hex")}`;
 }
 
 export function generateVerificationToken(): string {
-  return `tg-verify-${crypto.randomBytes(12).toString("hex")}`;
+  return `ag-verify-${crypto.randomBytes(12).toString("hex")}`;
 }
 
 export interface AnomalyInput {

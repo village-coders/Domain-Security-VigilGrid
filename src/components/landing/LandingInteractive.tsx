@@ -165,7 +165,7 @@ export function LandingInteractive({
               </h1>
 
               <p className="text-base sm:text-lg text-[#f4f3ee]/65 leading-relaxed max-w-xl">
-                TraceGuard is a dedicated domain security platform. Connect your
+                AccessGuard is a dedicated domain security platform. Connect your
                 critical domains and expose unusual IP addresses, unexpected
                 countries, and impossible-travel logins before hijacked sessions
                 touch your infrastructure.
@@ -551,7 +551,7 @@ export function LandingInteractive({
                 Detection Engine &amp; Isolated Perimeters
               </h3>
               <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-                See how TraceGuard scores impossible travel, isolates each
+                See how AccessGuard scores impossible travel, isolates each
                 domain&apos;s telemetry stream, and surfaces instant triage actions.
               </p>
             </div>
@@ -704,7 +704,7 @@ export function LandingInteractive({
                 Zero-Trust Architecture &amp; Briefing
               </h3>
               <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-                Compare TraceGuard against raw server logs, review our encryption
+                Compare AccessGuard against raw server logs, review our encryption
                 controls, and read the technical engineering FAQ.
               </p>
             </div>
@@ -756,7 +756,7 @@ export function LandingInteractive({
                   ms: "12ms",
                   step: "STAGE 02",
                   title: "Geo-IP & ISP Resolved",
-                  desc: "TraceGuard automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
+                  desc: "AccessGuard automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
                   accent: "text-[#f4f3ee] border-[#f4f3ee]/25 bg-[#f4f3ee]/5",
                 },
                 {
@@ -955,7 +955,7 @@ export function LandingInteractive({
         </div>
       </section>
 
-      {/* THREATS TRACEGUARD EXPOSES — CONCRETE ATTACK BREAKDOWN */}
+      {/* THREATS ACCESSGUARD EXPOSES — CONCRETE ATTACK BREAKDOWN */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-[#f4f3ee]/10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
@@ -972,7 +972,7 @@ export function LandingInteractive({
           </div>
           <p className="text-sm text-[#f4f3ee]/60 max-w-md leading-relaxed">
             Passwords leak, cookies get phished, and staff reuse credentials.
-            TraceGuard watches the origin and physics of every sign-in so stolen
+            AccessGuard watches the origin and physics of every sign-in so stolen
             access never goes unnoticed.
           </p>
         </div>

@@ -12,9 +12,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SecurityFaq } from "@/components/site/SecurityFaq";
 
 export const metadata = {
-  title: "Security & Architecture — TraceGuard Domain Security",
+  title: "Security & Architecture — AccessGuard Domain Security",
   description:
-    "Review TraceGuard's zero-trust defense controls, comparison against raw access logs, and technical security briefing.",
+    "Review AccessGuard's zero-trust defense controls, comparison against raw access logs, and technical security briefing.",
 };
 
 export default async function SecurityPage() {
@@ -76,11 +76,11 @@ export default async function SecurityPage() {
               className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Why teams replace raw server logs with TraceGuard.
+              Why teams replace raw server logs with AccessGuard.
             </h2>
             <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
               Standard access logs tell you what happened weeks after a breach.
-              TraceGuard scores every authentication event against geo-velocity
+              AccessGuard scores every authentication event against geo-velocity
               physics as it arrives.
             </p>
             <div className="pt-2">
@@ -101,7 +101,7 @@ export default async function SecurityPage() {
                 <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
                   <th className="py-4 px-5">Capability</th>
                   <th className="py-4 px-5">Raw Auth Logs</th>
-                  <th className="py-4 px-5 text-[#c8ff2e]">TraceGuard Portal</th>
+                  <th className="py-4 px-5 text-[#c8ff2e]">AccessGuard Portal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f4f3ee]/10 text-sm">
@@ -170,7 +170,7 @@ export default async function SecurityPage() {
               We inspect login metadata—never user passwords or secrets.
             </h2>
             <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-              TraceGuard is intentionally designed to evaluate risk without ever
+              AccessGuard is intentionally designed to evaluate risk without ever
               touching sensitive authentication secrets, session tokens, or
               private application payloads.
             </p>
@@ -186,7 +186,7 @@ export default async function SecurityPage() {
               {
                 tag: "VERIFIED OWNERSHIP",
                 title: "DNS TXT & HTML Meta Proofs",
-                body: "Prove control of any domain using either a `_traceguard` DNS TXT record or a `<meta name=\"traceguard-verification\">` tag.",
+                body: "Prove control of any domain using either a `_accessguard` DNS TXT record or a `<meta name=\"accessguard-verification\">` tag.",
               },
               {
                 tag: "HARDENED SESSIONS",

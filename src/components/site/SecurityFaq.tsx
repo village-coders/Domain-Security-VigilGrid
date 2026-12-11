@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
-    q: "How does TraceGuard detect unusual logins across my domains?",
+    q: "How does AccessGuard detect unusual logins across my domains?",
     a: "Every domain you register builds an isolated per-account behavioral baseline in our encrypted audit ledger. When a login arrives, our scoring engine compares the IP address, city, country, device fingerprint, and elapsed time since the previous session to detect unrecognized IPs, foreign locations, and physically impossible travel.",
   },
   {
@@ -17,12 +17,12 @@ const FAQ_ITEMS = [
     a: "Yes. Inside the dashboard, every registered domain includes a one-click Simulate Unusual Login trigger that injects realistic foreign IP and impossible-travel events through the exact same scoring pipeline so you can verify triage workflows immediately.",
   },
   {
-    q: "Does TraceGuard ever see my users' passwords or session tokens?",
+    q: "Does AccessGuard ever see my users' passwords or session tokens?",
     a: "Never. Your backend authenticates the user first and sends only minimal telemetry (accountEmail, ipAddress, and device). Passwords, MFA codes, and session cookies never leave your infrastructure.",
   },
   {
     q: "What if my server doesn't have IP geolocation set up?",
-    a: "You don't need a geo-IP library. When you send only accountEmail and ipAddress to /api/ingest/login, TraceGuard automatically resolves the city, country, country code, and network ISP server-side before scoring.",
+    a: "You don't need a geo-IP library. When you send only accountEmail and ipAddress to /api/ingest/login, AccessGuard automatically resolves the city, country, country code, and network ISP server-side before scoring.",
   },
   {
     q: "How is my portal authentication and audit telemetry protected?",

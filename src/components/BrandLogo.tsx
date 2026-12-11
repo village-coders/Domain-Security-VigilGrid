@@ -18,8 +18,8 @@ export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) 
         className="relative shrink-0 overflow-hidden rounded-xl border border-[#c8ff2e]/30 bg-[#08090a] shadow-[0_0_20px_rgba(200,255,46,0.16)]"
       >
         <Image
-          src="/traceguard-logo.png"
-          alt="TraceGuard Logo"
+          src="/accessguard-logo.png"
+          alt="AccessGuard Logo"
           width={iconDim}
           height={iconDim}
           priority
@@ -31,7 +31,7 @@ export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) 
           className={`${textSize} font-semibold tracking-tight text-white`}
           style={{ fontFamily: "var(--font-display)" }}
         >
-          Trace<span className="text-[#c8ff2e]">Guard</span>
+          Access<span className="text-[#c8ff2e]">Guard</span>
         </span>
         {showTagline && (
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mt-1">
