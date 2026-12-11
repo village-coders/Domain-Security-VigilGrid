@@ -156,6 +156,66 @@ export default async function SecurityPage() {
         </div>
       </section>
 
+      {/* Data Minimization & Privacy Architecture */}
+      <section className="border-b border-[#f4f3ee]/10 bg-[#0b0d10]">
+        <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 space-y-10">
+          <div className="max-w-2xl space-y-3">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+              PRIVACY &amp; DATA MINIMIZATION
+            </div>
+            <h2
+              className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              We inspect login metadata—never user passwords or secrets.
+            </h2>
+            <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+              TraceGuard is intentionally designed to evaluate risk without ever
+              touching sensitive authentication secrets, session tokens, or
+              private application payloads.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                tag: "ZERO CREDENTIAL EXPOSURE",
+                title: "Passwords Never Leave Your App",
+                body: "Your application completes authentication first and only forwards the account identifier, IP address, and device metadata.",
+              },
+              {
+                tag: "VERIFIED OWNERSHIP",
+                title: "DNS TXT & HTML Meta Proofs",
+                body: "Prove control of any domain using either a `_traceguard` DNS TXT record or a `<meta name=\"traceguard-verification\">` tag.",
+              },
+              {
+                tag: "HARDENED SESSIONS",
+                title: "Signed Edge Operator Cookies",
+                body: "Operator accounts are protected by salted bcrypt password hashing, HTTP-only SameSite cookies, and strict security headers.",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="border border-[#f4f3ee]/12 bg-[#08090a] p-6 space-y-3"
+              >
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#c8ff2e]">
+                  {card.tag}
+                </div>
+                <h3
+                  className="text-lg font-semibold text-[#f4f3ee]"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {card.title}
+                </h3>
+                <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+                  {card.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Technical Briefing FAQ */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
         <div className="grid lg:grid-cols-12 gap-10">

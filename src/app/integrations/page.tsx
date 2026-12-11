@@ -231,6 +231,103 @@ export default async function IntegrationsPage() {
             </div>
           ))}
         </div>
+
+        {/* Full REST API Specification Reference */}
+        <div className="pt-12 border-t border-[#f4f3ee]/10 space-y-8">
+          <div className="max-w-2xl space-y-2">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+              ENDPOINT REFERENCE
+            </div>
+            <h2
+              className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              POST /api/ingest/login
+            </h2>
+            <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+              Authenticate every request with your domain&apos;s{" "}
+              <code className="font-mono text-[#c8ff2e]">x-api-key</code>{" "}
+              header. Only{" "}
+              <code className="font-mono text-[#f4f3ee]">accountEmail</code> is
+              strictly required—IP, city, country, ISP, and device are
+              automatically enriched when omitted.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-6">
+            {/* Request Fields Table */}
+            <div className="lg:col-span-8 border border-[#f4f3ee]/12 bg-[#0b0d10] overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+                    <th className="py-3.5 px-5">Field</th>
+                    <th className="py-3.5 px-5">Required</th>
+                    <th className="py-3.5 px-5">Description</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f4f3ee]/10 text-xs">
+                  {[
+                    [
+                      "accountEmail",
+                      "Yes",
+                      "The email or identifier of the user who just logged into your domain.",
+                    ],
+                    [
+                      "ipAddress",
+                      "Recommended",
+                      "End-user IPv4/IPv6 address. Falls back to forwarded request headers if omitted.",
+                    ],
+                    [
+                      "device",
+                      "Optional",
+                      "User-Agent or device label (e.g. macOS · Chrome 131). Defaults to request User-Agent.",
+                    ],
+                    [
+                      "city / country / isp",
+                      "Auto-Resolved",
+                      "Automatically resolved server-side from ipAddress if not supplied in the body.",
+                    ],
+                  ].map(([field, req, desc]) => (
+                    <tr key={field} className="hover:bg-[#f4f3ee]/[0.02]">
+                      <td className="py-3.5 px-5 font-mono text-[#c8ff2e]">
+                        {field}
+                      </td>
+                      <td className="py-3.5 px-5 font-mono text-[#f4f3ee]/80">
+                        {req}
+                      </td>
+                      <td className="py-3.5 px-5 text-[#f4f3ee]/65">{desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* HTTP Status Codes */}
+            <div className="lg:col-span-4 border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 space-y-4">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+                HTTP Status Codes
+              </div>
+              <div className="space-y-3 font-mono text-xs">
+                {[
+                  ["201", "text-[#c8ff2e]", "Event scored & stored with verdict"],
+                  ["400", "text-amber-400", "Missing accountEmail in JSON body"],
+                  ["401", "text-[#ff4d2e]", "Missing or invalid x-api-key"],
+                  ["403", "text-[#ff4d2e]", "Domain protection is paused"],
+                ].map(([code, cls, meaning]) => (
+                  <div
+                    key={code}
+                    className="flex items-start gap-3 border-b border-[#f4f3ee]/10 pb-2.5 last:border-b-0 last:pb-0"
+                  >
+                    <span className={`font-bold ${cls}`}>{code}</span>
+                    <span className="text-[#f4f3ee]/65 font-sans text-xs">
+                      {meaning}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <SiteFooter />

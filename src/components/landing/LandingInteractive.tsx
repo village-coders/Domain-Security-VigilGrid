@@ -955,6 +955,95 @@ export function LandingInteractive({
         </div>
       </section>
 
+      {/* THREATS TRACEGUARD EXPOSES — CONCRETE ATTACK BREAKDOWN */}
+      <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-[#f4f3ee]/10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff4d2e] mb-3">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              THREAT COVERAGE
+            </div>
+            <h2
+              className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#f4f3ee] leading-[1.05]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Four intrusion patterns caught before damage spreads.
+            </h2>
+          </div>
+          <p className="text-sm text-[#f4f3ee]/60 max-w-md leading-relaxed">
+            Passwords leak, cookies get phished, and staff reuse credentials.
+            TraceGuard watches the origin and physics of every sign-in so stolen
+            access never goes unnoticed.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          {[
+            {
+              code: "VECTOR 01",
+              title: "Impossible-Travel Account Takeovers",
+              signal: "Cross-country login within < 3 hours",
+              what: "An attacker uses phished credentials from another continent minutes after the real employee signed in from their office.",
+              action:
+                "Flagged Critical (80–99) immediately with exact origin-to-rogue distance and elapsed minutes.",
+            },
+            {
+              code: "VECTOR 02",
+              title: "Foreign IP & Datacenter Impersonation",
+              signal: "First-seen country + cloud/Tor ASN",
+              what: "Automated scripts or remote intruders authenticate through residential proxies, Tor exit nodes, or cloud VPS servers.",
+              action:
+                "Auto-resolves city, country, and ISP from the IP and surfaces the unrecognized network on your feed.",
+            },
+            {
+              code: "VECTOR 03",
+              title: "Unrecognized Device & Headless Logins",
+              signal: "New OS / browser fingerprint delta",
+              what: "A user who always logs in from macOS Chrome suddenly authenticates from Linux Firefox or an automated headless browser.",
+              action:
+                "Adds device-delta weight to the risk score and highlights the exact user-agent mismatch.",
+            },
+            {
+              code: "VECTOR 04",
+              title: "Silent Admin Portal Compromises",
+              signal: "Paranoid baseline enforcement",
+              what: "Privileged staff accounts are targeted quietly off-hours from unfamiliar cities or mobile networks.",
+              action:
+                "Paranoid sensitivity scales every deviation by 1.3× so operators can mark safe or flag for revocation immediately.",
+            },
+          ].map((item) => (
+            <div
+              key={item.code}
+              className="border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 sm:p-7 flex flex-col justify-between gap-5 hover:border-[#f4f3ee]/25 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 font-mono text-[10px]">
+                  <span className="text-[#ff4d2e] font-bold tracking-wider">
+                    {item.code}
+                  </span>
+                  <span className="px-2 py-0.5 border border-[#f4f3ee]/15 bg-[#08090a] text-[#f4f3ee]/65">
+                    {item.signal}
+                  </span>
+                </div>
+                <h3
+                  className="text-xl font-semibold text-[#f4f3ee]"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+                  {item.what}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[#f4f3ee]/10 text-xs font-mono text-[#c8ff2e]/90 leading-relaxed">
+                → {item.action}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ENGINEERING GUARANTEES STRIP */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16">
         <div className="grid md:grid-cols-3 border border-[#f4f3ee]/12 divide-y md:divide-y-0 md:divide-x divide-[#f4f3ee]/12 bg-[#0b0d10]">

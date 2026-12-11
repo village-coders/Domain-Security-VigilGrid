@@ -223,6 +223,126 @@ export default async function PlatformPage() {
         </div>
       </section>
 
+      {/* Severity Thresholds & Sensitivity Modes */}
+      <section className="border-b border-[#f4f3ee]/10 bg-[#0b0d10]">
+        <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 space-y-14">
+          <div className="grid lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+                RISK CLASSIFICATION
+              </div>
+              <h2
+                className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Severity tiers &amp; recommended response.
+              </h2>
+              <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+                Every login event receives a deterministic 0–99 score mapped to
+                four clear severity tiers so your application and security team
+                always know how to respond.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 border border-[#f4f3ee]/12 bg-[#08090a] overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+                    <th className="py-3.5 px-5">Severity</th>
+                    <th className="py-3.5 px-5">Score</th>
+                    <th className="py-3.5 px-5">Typical Trigger</th>
+                    <th className="py-3.5 px-5">Recommended Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f4f3ee]/10 text-xs">
+                  {[
+                    {
+                      sev: "LOW",
+                      color: "text-emerald-400",
+                      score: "05 – 34",
+                      trigger: "Known IP, city, country & device baseline",
+                      action: "Allow silently; log to audit trail",
+                    },
+                    {
+                      sev: "MEDIUM",
+                      color: "text-cyan-400",
+                      score: "35 – 59",
+                      trigger: "New city in same country or unfamiliar device",
+                      action: "Notify user or review in dashboard",
+                    },
+                    {
+                      sev: "HIGH",
+                      color: "text-amber-400",
+                      score: "60 – 79",
+                      trigger: "Unrecognized IP + foreign country origin",
+                      action: "Prompt step-up MFA / operator triage",
+                    },
+                    {
+                      sev: "CRITICAL",
+                      color: "text-[#ff4d2e]",
+                      score: "80 – 99",
+                      trigger: "Impossible travel (< 3h) + rogue IP & device",
+                      action: "Block or flag & revoke session immediately",
+                    },
+                  ].map((row) => (
+                    <tr key={row.sev} className="hover:bg-[#f4f3ee]/[0.02]">
+                      <td className={`py-4 px-5 font-mono font-bold ${row.color}`}>
+                        {row.sev}
+                      </td>
+                      <td className="py-4 px-5 font-mono text-[#f4f3ee]">
+                        {row.score}
+                      </td>
+                      <td className="py-4 px-5 text-[#f4f3ee]/70">
+                        {row.trigger}
+                      </td>
+                      <td className="py-4 px-5 text-[#f4f3ee]/85">
+                        {row.action}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Sensitivity Mode & Domain Verification Guide */}
+          <div className="grid md:grid-cols-3 gap-5 pt-4 border-t border-[#f4f3ee]/10">
+            {[
+              {
+                mode: "BALANCED · 1.0×",
+                best: "Best for consumer apps & mobile users",
+                desc: "Minimizes false positives for frequent travelers while still catching foreign-country jumps and impossible travel.",
+              },
+              {
+                mode: "STRICT · 1.15×",
+                best: "Best for SaaS workspaces & B2B portals",
+                desc: "Elevates unrecognized IPs, new cities, and unfamiliar devices so suspicious logins surface quickly for review.",
+              },
+              {
+                mode: "PARANOID · 1.30×",
+                best: "Best for admin panels & internal tools",
+                desc: "Flags even first-seen baselines and minor device changes—built for high-privilege staff environments.",
+              },
+            ].map((m) => (
+              <div
+                key={m.mode}
+                className="border border-[#f4f3ee]/12 bg-[#08090a] p-6 space-y-2.5"
+              >
+                <div className="font-mono text-xs font-bold text-[#c8ff2e]">
+                  {m.mode}
+                </div>
+                <div className="text-sm font-medium text-[#f4f3ee]">
+                  {m.best}
+                </div>
+                <p className="text-xs text-[#f4f3ee]/55 leading-relaxed">
+                  {m.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 4-Step Operational Blueprint */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
