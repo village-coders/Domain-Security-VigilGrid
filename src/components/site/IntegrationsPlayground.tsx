@@ -5,11 +5,11 @@ import { Copy, Check, Terminal } from "lucide-react";
 
 const SNIPPETS = {
   nextjs: `// Next.js App Router — city, country & ISP are auto-resolved from ipAddress
-const verdict = await fetch("https://your-vigilgrid-host/api/ingest/login", {
+const verdict = await fetch("https://your-traceguard-host/api/ingest/login", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": process.env.VIGILGRID_DOMAIN_KEY!,
+    "x-api-key": process.env.TRACEGUARD_DOMAIN_KEY!,
   },
   body: JSON.stringify({
     accountEmail: user.email,
@@ -22,11 +22,11 @@ if (verdict.severity === "critical") {
   // Challenge with MFA or block session
 }`,
   express: `// Express / Node.js — location & ISP resolved automatically from req.ip
-await fetch("https://your-vigilgrid-host/api/ingest/login", {
+await fetch("https://your-traceguard-host/api/ingest/login", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": process.env.VIGILGRID_DOMAIN_KEY,
+    "x-api-key": process.env.TRACEGUARD_DOMAIN_KEY,
   },
   body: JSON.stringify({
     accountEmail: req.body.email,
@@ -38,8 +38,8 @@ await fetch("https://your-vigilgrid-host/api/ingest/login", {
 import os, requests
 
 res = requests.post(
-    "https://your-vigilgrid-host/api/ingest/login",
-    headers={"x-api-key": os.environ["VIGILGRID_DOMAIN_KEY"]},
+    "https://your-traceguard-host/api/ingest/login",
+    headers={"x-api-key": os.environ["TRACEGUARD_DOMAIN_KEY"]},
     json={
         "accountEmail": user.email,
         "ipAddress": request.client.host,
@@ -48,9 +48,9 @@ res = requests.post(
     timeout=3,
 )
 verdict = res.json()`,
-  curl: `curl -X POST https://your-vigilgrid-host/api/ingest/login \\
+  curl: `curl -X POST https://your-traceguard-host/api/ingest/login \\
   -H "Content-Type: application/json" \\
-  -H "x-api-key: vg_live_9f8a7b6c5d4e3f2a1b0c..." \\
+  -H "x-api-key: tg_live_9f8a7b6c5d4e3f2a1b0c..." \\
   -d '{
     "accountEmail": "admin@yourdomain.com",
     "ipAddress": "185.220.101.47",

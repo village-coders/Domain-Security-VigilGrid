@@ -12,9 +12,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SecurityFaq } from "@/components/site/SecurityFaq";
 
 export const metadata = {
-  title: "Security & Architecture — VigilGrid Domain Security",
+  title: "Security & Architecture — TraceGuard Domain Security",
   description:
-    "Review VigilGrid's zero-trust defense controls, comparison against raw access logs, and technical security briefing.",
+    "Review TraceGuard's zero-trust defense controls, comparison against raw access logs, and technical security briefing.",
 };
 
 export default async function SecurityPage() {
@@ -76,11 +76,11 @@ export default async function SecurityPage() {
               className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Why teams replace raw server logs with VigilGrid.
+              Why teams replace raw server logs with TraceGuard.
             </h2>
             <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
               Standard access logs tell you what happened weeks after a breach.
-              VigilGrid scores every authentication event against geo-velocity
+              TraceGuard scores every authentication event against geo-velocity
               physics as it arrives.
             </p>
             <div className="pt-2">
@@ -101,7 +101,7 @@ export default async function SecurityPage() {
                 <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
                   <th className="py-4 px-5">Capability</th>
                   <th className="py-4 px-5">Raw Auth Logs</th>
-                  <th className="py-4 px-5 text-[#c8ff2e]">VigilGrid Portal</th>
+                  <th className="py-4 px-5 text-[#c8ff2e]">TraceGuard Portal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f4f3ee]/10 text-sm">

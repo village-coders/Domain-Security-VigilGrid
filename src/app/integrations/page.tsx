@@ -6,9 +6,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { IntegrationsPlayground } from "@/components/site/IntegrationsPlayground";
 
 export const metadata = {
-  title: "Integrations & Telemetry API — VigilGrid Domain Security",
+  title: "Integrations & Telemetry API — TraceGuard Domain Security",
   description:
-    "Connect any authentication backend to VigilGrid with a single REST POST request and per-domain API keys.",
+    "Connect any authentication backend to TraceGuard with a single REST POST request and per-domain API keys.",
 };
 
 export default async function IntegrationsPage() {
@@ -201,7 +201,7 @@ export default async function IntegrationsPage() {
             {
               icon: KeyRound,
               title: "Isolated Per-Domain Keys",
-              desc: "Every secured domain receives an independent vg_live key that can be paused or removed without touching your other domains.",
+              desc: "Every secured domain receives an independent tg_live key that can be paused or removed without touching your other domains.",
             },
             {
               icon: Cpu,

@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "VigilGrid — Domain Security & Geo-IP Login Defense",
+  title: "TraceGuard — Domain Security & Geo-IP Login Defense",
   description:
     "Enterprise-grade domain security portal that detects unusual logins from unrecognized IP addresses, foreign locations, and impossible-travel patterns.",
 };

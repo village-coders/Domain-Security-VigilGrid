@@ -1,4 +1,4 @@
-# VigilGrid — Domain Security Portal
+# TraceGuard — Domain Security Portal
 
 Next.js (App Router) + MongoDB domain security platform that detects unusual logins from unrecognized IP addresses, foreign locations, and impossible-travel patterns.
 
@@ -8,7 +8,7 @@ Next.js (App Router) + MongoDB domain security platform that detects unusual log
 Vercel serverless functions cannot connect to `127.0.0.1`. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas):
 1. Create a cluster and database user.
 2. Under **Network Access**, allow access from Vercel serverless functions (`0.0.0.0/0`).
-3. Copy your SRV connection string (e.g. `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/vigilgrid?retryWrites=true&w=majority`).
+3. Copy your SRV connection string (e.g. `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/traceguard?retryWrites=true&w=majority`).
 
 ### 2. Configure Environment Variables in Vercel
 In your Vercel Project → **Settings → Environment Variables**, add:

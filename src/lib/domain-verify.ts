@@ -27,13 +27,13 @@ async function resolveTxtWithTimeout(
 
 /**
  * Verifies domain ownership via DNS TXT record.
- * Checks both `_vigilgrid.<hostname>` and the root `<hostname>`.
+ * Checks both `_traceguard.<hostname>` and the root `<hostname>`.
  */
 export async function verifyDnsTxt(
   hostname: string,
   expectedToken: string
 ): Promise<VerificationCheckResult> {
-  const prefixedHost = `_vigilgrid.${hostname}`;
+  const prefixedHost = `_traceguard.${hostname}`;
   const [prefixedRecords, rootRecords] = await Promise.all([
     resolveTxtWithTimeout(prefixedHost),
     resolveTxtWithTimeout(hostname),
@@ -67,7 +67,7 @@ export async function verifyDnsTxt(
 
 /**
  * Checks HTML content for:
- * <meta name="vigilgrid-verification" content="<expectedToken>" />
+ * <meta name="traceguard-verification" content="<expectedToken>" />
  */
 function htmlHasVerificationMeta(html: string, expectedToken: string): boolean {
   const metaTagRegex = /<meta\b[^>]*>/gi;
@@ -80,7 +80,7 @@ function htmlHasVerificationMeta(html: string, expectedToken: string): boolean {
     if (
       nameMatch &&
       contentMatch &&
-      nameMatch[1].trim().toLowerCase() === "vigilgrid-verification" &&
+      nameMatch[1].trim().toLowerCase() === "traceguard-verification" &&
       contentMatch[1].trim() === expectedToken
     ) {
       return true;
@@ -99,7 +99,7 @@ async function fetchHtmlHead(url: string, timeoutMs = 7000): Promise<string> {
       redirect: "follow",
       signal: controller.signal,
       headers: {
-        "User-Agent": "VigilGrid-DomainVerifier/1.0",
+        "User-Agent": "TraceGuard-DomainVerifier/1.0",
         Accept: "text/html,application/xhtml+xml",
       },
       cache: "no-store",
@@ -118,7 +118,7 @@ async function fetchHtmlHead(url: string, timeoutMs = 7000): Promise<string> {
 }
 
 /**
- * Verifies domain ownership via an HTML <meta name="vigilgrid-verification"> tag.
+ * Verifies domain ownership via an HTML <meta name="traceguard-verification"> tag.
  */
 export async function verifyMetaTag(
   hostname: string,
@@ -139,7 +139,7 @@ export async function verifyMetaTag(
     return {
       verified: false,
       checkedTarget: httpsUrl,
-      detail: `Fetched ${httpsUrl}, but could not find <meta name="vigilgrid-verification" content="${expectedToken}"> in the HTML <head>.`,
+      detail: `Fetched ${httpsUrl}, but could not find <meta name="traceguard-verification" content="${expectedToken}"> in the HTML <head>.`,
     };
   } catch (httpsError) {
     // Fallback to HTTP only if HTTPS could not connect
@@ -155,7 +155,7 @@ export async function verifyMetaTag(
       return {
         verified: false,
         checkedTarget: httpUrl,
-        detail: `Fetched ${httpUrl}, but could not find <meta name="vigilgrid-verification" content="${expectedToken}"> in the HTML <head>.`,
+        detail: `Fetched ${httpUrl}, but could not find <meta name="traceguard-verification" content="${expectedToken}"> in the HTML <head>.`,
       };
     } catch {
       const reason =

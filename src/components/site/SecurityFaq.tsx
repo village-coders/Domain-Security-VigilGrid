@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
-    q: "How does VigilGrid detect unusual logins across my domains?",
+    q: "How does TraceGuard detect unusual logins across my domains?",
     a: "Every domain you register builds an isolated per-account behavioral baseline in our encrypted audit ledger. When a login arrives, our scoring engine compares the IP address, city, country, device fingerprint, and elapsed time since the previous session to detect unrecognized IPs, foreign locations, and physically impossible travel.",
   },
   {

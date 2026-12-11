@@ -44,7 +44,7 @@ export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) 
           className={`${textSize} font-semibold tracking-tight text-white`}
           style={{ fontFamily: "var(--font-display)" }}
         >
-          Vigil<span className="text-emerald-400">Grid</span>
+          Trace<span className="text-emerald-400">Guard</span>
         </span>
         {showTagline && (
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mt-1">

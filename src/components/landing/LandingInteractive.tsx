@@ -165,7 +165,7 @@ export function LandingInteractive({
               </h1>
 
               <p className="text-base sm:text-lg text-[#f4f3ee]/65 leading-relaxed max-w-xl">
-                VigilGrid is a dedicated domain security platform. Connect your
+                TraceGuard is a dedicated domain security platform. Connect your
                 critical domains and expose unusual IP addresses, unexpected
                 countries, and impossible-travel logins before hijacked sessions
                 touch your infrastructure.
@@ -551,7 +551,7 @@ export function LandingInteractive({
                 Detection Engine &amp; Isolated Perimeters
               </h3>
               <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-                See how VigilGrid scores impossible travel, isolates each
+                See how TraceGuard scores impossible travel, isolates each
                 domain&apos;s telemetry stream, and surfaces instant triage actions.
               </p>
             </div>
@@ -704,7 +704,7 @@ export function LandingInteractive({
                 Zero-Trust Architecture &amp; Briefing
               </h3>
               <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-                Compare VigilGrid against raw server logs, review our encryption
+                Compare TraceGuard against raw server logs, review our encryption
                 controls, and read the technical engineering FAQ.
               </p>
             </div>
@@ -756,7 +756,7 @@ export function LandingInteractive({
                   ms: "12ms",
                   step: "STAGE 02",
                   title: "Geo-IP & ISP Resolved",
-                  desc: "VigilGrid automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
+                  desc: "TraceGuard automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
                   accent: "text-[#f4f3ee] border-[#f4f3ee]/25 bg-[#f4f3ee]/5",
                 },
                 {

@@ -11,9 +11,9 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
 export const metadata = {
-  title: "Platform & Detection Engine — VigilGrid Domain Security",
+  title: "Platform & Detection Engine — TraceGuard Domain Security",
   description:
-    "Explore VigilGrid's isolated multi-domain perimeters, impossible-travel velocity scoring, and real-time alert triage.",
+    "Explore TraceGuard's isolated multi-domain perimeters, impossible-travel velocity scoring, and real-time alert triage.",
 };
 
 export default async function PlatformPage() {

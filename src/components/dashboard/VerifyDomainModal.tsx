@@ -37,8 +37,8 @@ export function VerifyDomainModal({
 
   if (!domain) return null;
 
-  const dnsHost = `_vigilgrid.${domain.hostname}`;
-  const metaSnippet = `<meta name="vigilgrid-verification" content="${domain.verificationToken}" />`;
+  const dnsHost = `_traceguard.${domain.hostname}`;
+  const metaSnippet = `<meta name="traceguard-verification" content="${domain.verificationToken}" />`;
 
   async function copyValue(key: string, text: string) {
     try {
@@ -201,7 +201,7 @@ export function VerifyDomainModal({
                 Add the following <span className="font-mono text-slate-200">TXT</span>{" "}
                 record at your DNS provider (Cloudflare, Namecheap, Route 53,
                 GoDaddy). You may attach it to{" "}
-                <span className="font-mono text-slate-200">_vigilgrid</span> or
+                <span className="font-mono text-slate-200">_traceguard</span> or
                 your root record (<span className="font-mono text-slate-200">@</span>).
               </p>
 
