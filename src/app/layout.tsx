@@ -24,6 +24,14 @@ export const metadata: Metadata = {
   title: "TraceGuard — Domain Security & Geo-IP Login Defense",
   description:
     "Enterprise-grade domain security portal that detects unusual logins from unrecognized IP addresses, foreign locations, and impossible-travel patterns.",
+  icons: {
+    icon: [
+      { url: "/traceguard-logo.png", type: "image/png" },
+    ],
+    apple: [
+      { url: "/traceguard-logo.png", type: "image/png" },
+    ],
+  },
 };
 
 export default function RootLayout({
