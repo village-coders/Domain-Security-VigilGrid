@@ -88,10 +88,10 @@ export function IntegrationsPlayground() {
   }
 
   return (
-    <div className="grid lg:grid-cols-12 border border-[#f4f3ee]/12 bg-[#0b0d10]">
+    <div className="grid lg:grid-cols-12 border border-slate-900 bg-[#0b0f17] text-white shadow-xl">
       {/* Request Snippet */}
-      <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#f4f3ee]/12 flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[#f4f3ee]/10 bg-[#08090a]">
+      <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-800 bg-[#070a10]">
           <div className="flex flex-wrap gap-1">
             {(
               [
@@ -107,8 +107,8 @@ export function IntegrationsPlayground() {
                 onClick={() => setLang(key)}
                 className={`px-3 py-1 text-[11px] font-mono uppercase cursor-pointer transition-colors ${
                   lang === key
-                    ? "bg-[#c8ff2e] text-[#08090a] font-bold"
-                    : "text-[#f4f3ee]/55 hover:text-[#f4f3ee]"
+                    ? "bg-[#c8ff2e] text-[#0b0f17] font-bold"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 {label}
@@ -119,7 +119,7 @@ export function IntegrationsPlayground() {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#f4f3ee]/65 hover:text-[#c8ff2e] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 hover:text-[#c8ff2e] cursor-pointer"
           >
             {copied ? (
               <>
@@ -133,15 +133,15 @@ export function IntegrationsPlayground() {
           </button>
         </div>
 
-        <pre className="p-6 text-xs font-mono text-[#f4f3ee]/85 overflow-x-auto leading-relaxed flex-1 bg-[#060708]">
+        <pre className="p-6 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed flex-1 bg-[#06080d]">
           <code>{SNIPPETS[lang]}</code>
         </pre>
       </div>
 
       {/* JSON Verdict Response */}
-      <div className="lg:col-span-5 flex flex-col bg-[#08090a]">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#f4f3ee]/10">
-          <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase text-[#f4f3ee]/65">
+      <div className="lg:col-span-5 flex flex-col bg-[#0b0f17]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+          <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase text-slate-300">
             <Terminal className="w-3.5 h-3.5 text-[#ff4d2e]" />
             Instant JSON Verdict
           </span>
@@ -149,7 +149,7 @@ export function IntegrationsPlayground() {
             201 CREATED · 34ms
           </span>
         </div>
-        <pre className="p-6 text-xs font-mono text-[#ff9b85] overflow-x-auto leading-relaxed flex-1">
+        <pre className="p-6 text-xs font-mono text-rose-300 overflow-x-auto leading-relaxed flex-1">
           <code>{SAMPLE_VERDICT}</code>
         </pre>
       </div>

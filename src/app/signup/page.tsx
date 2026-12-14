@@ -66,7 +66,7 @@ export default function SignupPage() {
           Already have an account?{" "}
           <Link
             href="/login"
-            className="text-[#c8ff2e] hover:text-[#d8ff66] font-medium transition-colors"
+            className="text-emerald-700 hover:text-emerald-800 font-bold transition-colors"
           >
             Sign in instead
           </Link>
@@ -75,8 +75,8 @@ export default function SignupPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-3 text-sm text-rose-200">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -85,7 +85,7 @@ export default function SignupPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="name"
-              className="block text-xs font-mono uppercase tracking-wider text-slate-400"
+              className="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-600"
             >
               Full Name
             </label>
@@ -96,14 +96,14 @@ export default function SignupPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Alex Morgan"
-              className="w-full rounded-xl border border-[#f4f3ee]/12 bg-[#08090a] px-3.5 py-2.5 text-sm text-[#f4f3ee] placeholder-[#f4f3ee]/30 focus:border-[#c8ff2e]/70 focus:outline-none focus:ring-2 focus:ring-[#c8ff2e]/15 transition-all"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 transition-all"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="organization"
-              className="block text-xs font-mono uppercase tracking-wider text-slate-400"
+              className="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-600"
             >
               Organization
             </label>
@@ -113,7 +113,7 @@ export default function SignupPage() {
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
               placeholder="Acme Security"
-              className="w-full rounded-xl border border-[#f4f3ee]/12 bg-[#08090a] px-3.5 py-2.5 text-sm text-[#f4f3ee] placeholder-[#f4f3ee]/30 focus:border-[#c8ff2e]/70 focus:outline-none focus:ring-2 focus:ring-[#c8ff2e]/15 transition-all"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 transition-all"
             />
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function SignupPage() {
         <div className="space-y-1.5">
           <label
             htmlFor="email"
-            className="block text-xs font-mono uppercase tracking-wider text-slate-400"
+            className="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-600"
           >
             Work Email
           </label>
@@ -133,14 +133,14 @@ export default function SignupPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="alex@company.com"
-            className="w-full rounded-xl border border-[#f4f3ee]/12 bg-[#08090a] px-3.5 py-2.5 text-sm text-[#f4f3ee] placeholder-[#f4f3ee]/30 focus:border-[#c8ff2e]/70 focus:outline-none focus:ring-2 focus:ring-[#c8ff2e]/15 transition-all"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 transition-all"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="password"
-            className="block text-xs font-mono uppercase tracking-wider text-slate-400"
+            className="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-600"
           >
             Password
           </label>
@@ -153,13 +153,13 @@ export default function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full rounded-xl border border-[#f4f3ee]/12 bg-[#08090a] px-3.5 py-2.5 pr-11 text-sm text-[#f4f3ee] placeholder-[#f4f3ee]/30 focus:border-[#c8ff2e]/70 focus:outline-none focus:ring-2 focus:ring-[#c8ff2e]/15 transition-all"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-11 text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 transition-all"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0b0f17] transition-colors cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" />
@@ -171,11 +171,13 @@ export default function SignupPage() {
           <div className="flex items-center gap-1.5 text-xs pt-0.5">
             <CheckCircle2
               className={`w-3.5 h-3.5 ${
-                passwordStrong ? "text-[#c8ff2e]" : "text-[#f4f3ee]/25"
+                passwordStrong ? "text-emerald-600" : "text-slate-300"
               }`}
             />
             <span
-              className={passwordStrong ? "text-[#c8ff2e]" : "text-[#f4f3ee]/45"}
+              className={
+                passwordStrong ? "text-emerald-700 font-semibold" : "text-slate-500"
+              }
             >
               At least 8 characters
             </span>
@@ -185,7 +187,7 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#c8ff2e] px-5 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#08090a] hover:bg-[#d8ff66] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
+          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-white hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
         >
           {loading ? (
             <>

@@ -9,6 +9,8 @@ interface ParticleFieldProps {
   linkDistance?: number;
   /** Visual intensity */
   opacity?: number;
+  /** Light or dark surface tuning */
+  theme?: "light" | "dark";
   className?: string;
 }
 
@@ -27,6 +29,7 @@ export function ParticleField({
   count = 46,
   linkDistance = 125,
   opacity = 0.85,
+  theme = "light",
   className = "",
 }: ParticleFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -119,12 +122,18 @@ export function ParticleField({
           const distSq = dx * dx + dy * dy;
           if (distSq < linkDistance * linkDistance) {
             const dist = Math.sqrt(distSq);
-            const linkAlpha = (1 - dist / linkDistance) * 0.12 * opacity;
+            const linkAlpha =
+              (1 - dist / linkDistance) *
+              (theme === "light" ? 0.16 : 0.12) *
+              opacity;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(16, 185, 129, ${linkAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.7;
+            ctx.strokeStyle =
+              theme === "light"
+                ? `rgba(4, 120, 87, ${linkAlpha.toFixed(3)})`
+                : `rgba(16, 185, 129, ${linkAlpha.toFixed(3)})`;
+            ctx.lineWidth = 0.75;
             ctx.stroke();
           }
         }
@@ -136,7 +145,14 @@ export function ParticleField({
         const pulse = 0.75 + 0.25 * Math.sin(tick + p.pulsePhase);
         const alpha = p.alpha * pulse * opacity;
 
-        const rgb = p.hue === "emerald" ? "16, 185, 129" : "200, 255, 46";
+        const rgb =
+          theme === "light"
+            ? p.hue === "emerald"
+              ? "4, 120, 87"
+              : "5, 150, 105"
+            : p.hue === "emerald"
+              ? "16, 185, 129"
+              : "200, 255, 46";
 
         // Soft outer halo
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.5);
@@ -165,7 +181,7 @@ export function ParticleField({
       window.cancelAnimationFrame(animationId);
       resizeObserver.disconnect();
     };
-  }, [count, linkDistance, opacity]);
+  }, [count, linkDistance, opacity, theme]);
 
   return (
     <canvas

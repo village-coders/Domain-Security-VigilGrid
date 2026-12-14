@@ -4,9 +4,14 @@ import Image from "next/image";
 interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
+  inverted?: boolean;
 }
 
-export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) {
+export function BrandLogo({
+  size = "md",
+  showTagline = false,
+  inverted = false,
+}: BrandLogoProps) {
   const iconDim = size === "sm" ? 32 : size === "lg" ? 44 : 38;
   const textSize =
     size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg";
@@ -15,7 +20,7 @@ export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) 
     <div className="inline-flex items-center gap-3 select-none">
       <div
         style={{ width: iconDim, height: iconDim }}
-        className="relative shrink-0 overflow-hidden rounded-xl border border-[#c8ff2e]/30 bg-[#08090a] shadow-[0_0_20px_rgba(200,255,46,0.16)]"
+        className="relative shrink-0 overflow-hidden rounded-xl border border-slate-900/15 bg-[#08090a] shadow-sm"
       >
         <Image
           src="/accessguard-logo.png"
@@ -28,13 +33,21 @@ export function BrandLogo({ size = "md", showTagline = false }: BrandLogoProps) 
       </div>
       <div className="flex flex-col leading-none">
         <span
-          className={`${textSize} font-semibold tracking-tight text-white`}
-          style={{ fontFamily: "var(--font-display)" }}
+          className={`${textSize} font-bold tracking-tight ${
+            inverted ? "text-white" : "text-[#0b0f17]"
+          }`}
         >
-          Access<span className="text-[#c8ff2e]">Guard</span>
+          Access
+          <span className={inverted ? "text-[#c8ff2e]" : "text-emerald-700"}>
+            Guard
+          </span>
         </span>
         {showTagline && (
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 mt-1">
+          <span
+            className={`text-[10px] font-mono uppercase tracking-[0.18em] mt-1 ${
+              inverted ? "text-slate-400" : "text-slate-500"
+            }`}
+          >
             Domain Security Portal
           </span>
         )}

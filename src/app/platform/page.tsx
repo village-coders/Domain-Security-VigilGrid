@@ -21,45 +21,42 @@ export default async function PlatformPage() {
   const isAuthenticated = Boolean(session);
 
   return (
-    <div className="min-h-screen bg-[#08090a] text-[#f4f3ee] selection:bg-[#c8ff2e] selection:text-[#08090a]">
+    <div className="min-h-screen bg-white text-[#0b0f17] selection:bg-emerald-600 selection:text-white">
       <SiteHeader isAuthenticated={isAuthenticated} />
 
       {/* Page Hero */}
-      <section className="border-b border-[#f4f3ee]/10 bg-tactical-lines">
+      <section className="border-b border-slate-200 bg-tactical-lines">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16 lg:py-24 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
               PLATFORM // DETECTION ENGINE
             </div>
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] leading-[1.03]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#0b0f17]">
               Built like an intrusion radar, not a generic log viewer.
             </h1>
-            <p className="text-base sm:text-lg text-[#f4f3ee]/65 max-w-2xl leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
               Every authentication event across your secured domains is
               evaluated against historical IP baselines, geographic travel
               physics, and device fingerprints in real time.
             </p>
           </div>
 
-          {/* Animated Radar Shield Graphic */}
+          {/* High-Contrast Dark Radar Shield Graphic */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center border border-[#f4f3ee]/12 bg-[#0b0d10]">
-              <div className="absolute inset-4 rounded-full border border-[#c8ff2e]/20" />
-              <div className="absolute inset-10 rounded-full border border-[#c8ff2e]/30 border-dashed animate-orbit-slow" />
-              <div className="absolute inset-16 rounded-full border border-[#ff4d2e]/35 animate-orbit-reverse" />
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center border border-slate-900 bg-[#0b0f17] shadow-xl">
+              <div className="absolute inset-4 rounded-full border border-[#c8ff2e]/25" />
+              <div className="absolute inset-10 rounded-full border border-[#c8ff2e]/35 border-dashed animate-orbit-slow" />
+              <div className="absolute inset-16 rounded-full border border-[#ff4d2e]/40 animate-orbit-reverse" />
               <div
                 className="absolute inset-4 rounded-full animate-radar"
                 style={{
                   background:
-                    "conic-gradient(from 0deg, rgba(200,255,46,0.22) 0deg, transparent 65deg)",
+                    "conic-gradient(from 0deg, rgba(200,255,46,0.24) 0deg, transparent 65deg)",
                 }}
               />
               <div className="relative z-10 text-center font-mono">
                 <Radar className="w-7 h-7 text-[#c8ff2e] mx-auto mb-1.5" />
-                <div className="text-xs font-bold text-[#f4f3ee]">ACTIVE</div>
+                <div className="text-xs font-bold text-white">ACTIVE</div>
                 <div className="text-[10px] text-[#c8ff2e]">PERIMETER</div>
               </div>
               <span className="absolute top-12 right-14 w-2.5 h-2.5 rounded-full bg-[#ff4d2e] shadow-[0_0_12px_#ff4d2e] animate-pulse" />
@@ -70,21 +67,18 @@ export default async function PlatformPage() {
       </section>
 
       {/* 12-Col Bento Matrix */}
-      <section className="max-w-[1380px] mx-auto border-b border-[#f4f3ee]/10 grid lg:grid-cols-12">
-        {/* Left: 4-Domain Isolated Blades */}
-        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-14 border-b lg:border-b-0 lg:border-r border-[#f4f3ee]/10 flex flex-col justify-between gap-8">
+      <section className="max-w-[1380px] mx-auto border-b border-slate-200 grid lg:grid-cols-12">
+        {/* Left: Isolated Domain Blades */}
+        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-14 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between gap-8">
           <div>
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#f4f3ee]/50 mb-3">
-              <Layers className="w-3.5 h-3.5 text-[#c8ff2e]" />
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 mb-3">
+              <Layers className="w-3.5 h-3.5" />
               Isolated Multi-Domain Perimeter
             </div>
-            <h2
-              className="text-2xl sm:text-3xl font-semibold text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0b0f17]">
               Dedicated security perimeters for every domain.
             </h2>
-            <p className="mt-2.5 text-sm text-[#f4f3ee]/60 max-w-xl leading-relaxed">
+            <p className="mt-2.5 text-sm text-slate-600 max-w-xl leading-relaxed">
               Register production web apps, admin panels, or internal gateways.
               Each slot runs with its own revocable API key, sensitivity profile
               (Balanced, Strict, or Paranoid), and instant pause/resume control.
@@ -127,32 +121,32 @@ export default async function PlatformPage() {
                 key={s.slot}
                 className={`p-4 border font-mono ${
                   s.empty
-                    ? "border-dashed border-[#f4f3ee]/20 bg-[#0b0d10]/40"
-                    : "border-[#f4f3ee]/12 bg-[#0d0f12]"
+                    ? "border-dashed border-slate-300 bg-slate-50"
+                    : "border-slate-200 bg-white shadow-xs"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px]">
-                  <span className="text-[#f4f3ee]/45">{s.slot}</span>
+                  <span className="text-slate-500 font-semibold">{s.slot}</span>
                   <span
                     className={
                       s.alert
-                        ? "text-[#ff4d2e] font-bold"
+                        ? "text-red-600 font-bold"
                         : s.empty
-                          ? "text-[#f4f3ee]/35"
-                          : "text-[#c8ff2e]"
+                          ? "text-slate-400"
+                          : "text-emerald-700 font-bold"
                     }
                   >
                     ● {s.state}
                   </span>
                 </div>
                 <div
-                  className={`mt-2 text-xs truncate ${
-                    s.empty ? "text-[#f4f3ee]/35" : "text-[#f4f3ee]"
+                  className={`mt-2 text-xs truncate font-semibold ${
+                    s.empty ? "text-slate-400" : "text-[#0b0f17]"
                   }`}
                 >
                   {s.host}
                 </div>
-                <div className="mt-2 text-[10px] text-[#f4f3ee]/45">
+                <div className="mt-2 text-[10px] text-slate-500">
                   SENSITIVITY: {s.mode}
                 </div>
               </div>
@@ -161,19 +155,16 @@ export default async function PlatformPage() {
         </div>
 
         {/* Right: Multi-Factor Risk Scoring */}
-        <div className="lg:col-span-5 p-6 sm:p-10 lg:p-14 bg-[#0b0d10] flex flex-col justify-between gap-8">
+        <div className="lg:col-span-5 p-6 sm:p-10 lg:p-14 bg-[#f8fafc] flex flex-col justify-between gap-8">
           <div>
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#f4f3ee]/50 mb-3">
-              <Fingerprint className="w-3.5 h-3.5 text-[#ff4d2e]" />
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-red-600 mb-3">
+              <Fingerprint className="w-3.5 h-3.5" />
               Multi-Factor Risk Scoring
             </div>
-            <h2
-              className="text-2xl sm:text-3xl font-semibold text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0b0f17]">
               Transparent 0–100 threat telemetry.
             </h2>
-            <p className="mt-2.5 text-sm text-[#f4f3ee]/60 leading-relaxed">
+            <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
               No opaque alerts. Every flagged login surfaces the exact anomaly
               weights so operators can immediately verify safe sessions or flag
               compromised accounts for revocation.
@@ -201,101 +192,98 @@ export default async function PlatformPage() {
             ].map((rule) => (
               <div key={rule.label} className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#f4f3ee]/80">{rule.label}</span>
-                  <span className="text-[#ff4d2e]">{rule.weight}</span>
+                  <span className="text-[#0b0f17] font-semibold">
+                    {rule.label}
+                  </span>
+                  <span className="text-red-600 font-bold">{rule.weight}</span>
                 </div>
-                <div className="h-2 bg-[#f4f3ee]/10 w-full overflow-hidden">
-                  <div className={`h-full bg-[#ff4d2e] ${rule.bar}`} />
+                <div className="h-2 bg-slate-200 w-full overflow-hidden">
+                  <div className={`h-full bg-red-600 ${rule.bar}`} />
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="border border-[#ff4d2e]/30 bg-[#ff4d2e]/10 p-4 flex items-start gap-3 text-xs">
-            <ShieldAlert className="w-4 h-4 text-[#ff4d2e] shrink-0 mt-0.5" />
-            <span className="text-[#f4f3ee]/80 leading-relaxed">
+          <div className="border border-red-200 bg-red-50 p-4 flex items-start gap-3 text-xs">
+            <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <span className="text-slate-700 leading-relaxed">
               Sensitivity multipliers scale scores automatically:{" "}
-              <strong className="text-white">Balanced (1.0×)</strong>,{" "}
-              <strong className="text-white">Strict (1.15×)</strong>, and{" "}
-              <strong className="text-white">Paranoid (1.3×)</strong>.
+              <strong className="text-[#0b0f17]">Balanced (1.0×)</strong>,{" "}
+              <strong className="text-[#0b0f17]">Strict (1.15×)</strong>, and{" "}
+              <strong className="text-[#0b0f17]">Paranoid (1.3×)</strong>.
             </span>
           </div>
         </div>
       </section>
 
       {/* Severity Thresholds & Sensitivity Modes */}
-      <section className="border-b border-[#f4f3ee]/10 bg-[#0b0d10]">
+      <section className="border-b border-slate-200 bg-[#f6f8fa]">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 space-y-14">
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4 space-y-3">
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
                 RISK CLASSIFICATION
               </div>
-              <h2
-                className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0b0f17]">
                 Severity tiers &amp; recommended response.
               </h2>
-              <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 Every login event receives a deterministic 0–99 score mapped to
                 four clear severity tiers so your application and security team
                 always know how to respond.
               </p>
             </div>
 
-            <div className="lg:col-span-8 border border-[#f4f3ee]/12 bg-[#08090a] overflow-x-auto">
+            <div className="lg:col-span-8 border border-slate-200 bg-white overflow-x-auto shadow-xs">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+                  <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[11px] uppercase tracking-wider text-slate-500">
                     <th className="py-3.5 px-5">Severity</th>
                     <th className="py-3.5 px-5">Score</th>
                     <th className="py-3.5 px-5">Typical Trigger</th>
                     <th className="py-3.5 px-5">Recommended Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f4f3ee]/10 text-xs">
+                <tbody className="divide-y divide-slate-200 text-xs">
                   {[
                     {
                       sev: "LOW",
-                      color: "text-emerald-400",
+                      color: "text-emerald-700",
                       score: "05 – 34",
                       trigger: "Known IP, city, country & device baseline",
                       action: "Allow silently; log to audit trail",
                     },
                     {
                       sev: "MEDIUM",
-                      color: "text-cyan-400",
+                      color: "text-sky-700",
                       score: "35 – 59",
                       trigger: "New city in same country or unfamiliar device",
                       action: "Notify user or review in dashboard",
                     },
                     {
                       sev: "HIGH",
-                      color: "text-amber-400",
+                      color: "text-amber-700",
                       score: "60 – 79",
                       trigger: "Unrecognized IP + foreign country origin",
                       action: "Prompt step-up MFA / operator triage",
                     },
                     {
                       sev: "CRITICAL",
-                      color: "text-[#ff4d2e]",
+                      color: "text-red-600",
                       score: "80 – 99",
                       trigger: "Impossible travel (< 3h) + rogue IP & device",
                       action: "Block or flag & revoke session immediately",
                     },
                   ].map((row) => (
-                    <tr key={row.sev} className="hover:bg-[#f4f3ee]/[0.02]">
+                    <tr key={row.sev} className="hover:bg-slate-50">
                       <td className={`py-4 px-5 font-mono font-bold ${row.color}`}>
                         {row.sev}
                       </td>
-                      <td className="py-4 px-5 font-mono text-[#f4f3ee]">
+                      <td className="py-4 px-5 font-mono font-semibold text-[#0b0f17]">
                         {row.score}
                       </td>
-                      <td className="py-4 px-5 text-[#f4f3ee]/70">
-                        {row.trigger}
-                      </td>
-                      <td className="py-4 px-5 text-[#f4f3ee]/85">
+                      <td className="py-4 px-5 text-slate-600">{row.trigger}</td>
+                      <td className="py-4 px-5 text-[#0b0f17] font-medium">
                         {row.action}
                       </td>
                     </tr>
@@ -305,8 +293,7 @@ export default async function PlatformPage() {
             </div>
           </div>
 
-          {/* Sensitivity Mode & Domain Verification Guide */}
-          <div className="grid md:grid-cols-3 gap-5 pt-4 border-t border-[#f4f3ee]/10">
+          <div className="grid md:grid-cols-3 gap-5 pt-4 border-t border-slate-200">
             {[
               {
                 mode: "BALANCED · 1.0×",
@@ -326,15 +313,13 @@ export default async function PlatformPage() {
             ].map((m) => (
               <div
                 key={m.mode}
-                className="border border-[#f4f3ee]/12 bg-[#08090a] p-6 space-y-2.5"
+                className="border border-slate-200 bg-white p-6 space-y-2.5 shadow-xs"
               >
-                <div className="font-mono text-xs font-bold text-[#c8ff2e]">
+                <div className="font-mono text-xs font-bold text-emerald-700">
                   {m.mode}
                 </div>
-                <div className="text-sm font-medium text-[#f4f3ee]">
-                  {m.best}
-                </div>
-                <p className="text-xs text-[#f4f3ee]/55 leading-relaxed">
+                <div className="text-sm font-bold text-[#0b0f17]">{m.best}</div>
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {m.desc}
                 </p>
               </div>
@@ -347,26 +332,23 @@ export default async function PlatformPage() {
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e] mb-3">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
               OPERATIONAL BLUEPRINT
             </div>
-            <h2
-              className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               From zero visibility to armed perimeter in four steps.
             </h2>
           </div>
           <Link
             href={isAuthenticated ? "/dashboard" : "/signup"}
-            className="inline-flex items-center gap-2 bg-[#c8ff2e] text-[#08090a] px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#d8ff66] transition-colors shrink-0"
+            className="inline-flex items-center gap-2 bg-[#0b0f17] text-white px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider hover:bg-emerald-700 transition-colors shrink-0"
           >
             {isAuthenticated ? "Open Dashboard" : "Launch Portal"}
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 border border-[#f4f3ee]/12 divide-y sm:divide-y-0 sm:divide-x divide-[#f4f3ee]/12 bg-[#0b0d10]">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 border border-slate-200 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white shadow-xs">
           {[
             {
               num: "01",
@@ -380,8 +362,8 @@ export default async function PlatformPage() {
             },
             {
               num: "03",
-              title: "Connect or Simulate",
-              body: "Paste your unique API key into your login hook—or trigger live anomaly tests inside the console.",
+              title: "Connect Webhook",
+              body: "Paste your unique API key into your login hook to stream authentication metadata in real time.",
             },
             {
               num: "04",
@@ -391,16 +373,13 @@ export default async function PlatformPage() {
           ].map((step) => (
             <div key={step.num} className="p-6 sm:p-7 flex flex-col gap-4">
               <div className="flex items-center justify-between font-mono text-xs">
-                <span className="text-[#c8ff2e] font-bold">STEP {step.num}</span>
-                <span className="w-2 h-2 bg-[#f4f3ee]/20" />
+                <span className="text-emerald-700 font-bold">
+                  STEP {step.num}
+                </span>
+                <span className="w-2 h-2 bg-slate-300" />
               </div>
-              <h3
-                className="text-lg font-semibold text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {step.title}
-              </h3>
-              <p className="text-sm text-[#f4f3ee]/55 leading-relaxed">
+              <h3 className="text-lg font-bold text-[#0b0f17]">{step.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
                 {step.body}
               </p>
             </div>

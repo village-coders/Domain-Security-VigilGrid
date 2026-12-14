@@ -16,51 +16,49 @@ export default async function IntegrationsPage() {
   const isAuthenticated = Boolean(session);
 
   return (
-    <div className="min-h-screen bg-[#08090a] text-[#f4f3ee] selection:bg-[#c8ff2e] selection:text-[#08090a]">
+    <div className="min-h-screen bg-white text-[#0b0f17] selection:bg-emerald-600 selection:text-white">
       <SiteHeader isAuthenticated={isAuthenticated} />
 
-      {/* Hero + Animated Pipeline SVG */}
-      <section className="border-b border-[#f4f3ee]/10 bg-tactical-lines">
+      {/* Hero + High-Contrast Animated Pipeline */}
+      <section className="border-b border-slate-200 bg-tactical-lines">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16 lg:py-24 space-y-12">
           <div className="max-w-3xl space-y-5">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
               INTEGRATIONS // REST TELEMETRY HOOKS
             </div>
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] leading-[1.03]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#0b0f17]">
               Wire any auth backend in one HTTP call.
             </h1>
-            <p className="text-base sm:text-lg text-[#f4f3ee]/65 leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
               Zero heavy SDKs. Stream login events from NextAuth, Clerk, Auth0,
               custom Node.js, or Python servers using each domain&apos;s
-              isolated <code className="font-mono text-[#c8ff2e]">x-api-key</code>{" "}
+              isolated{" "}
+              <code className="font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-sm">
+                x-api-key
+              </code>{" "}
               header.
             </p>
           </div>
 
-          {/* Animated End-to-End Pipeline Diagram */}
-          <div className="border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 sm:p-8 overflow-x-auto">
+          <div className="border border-slate-900 bg-[#0b0f17] p-6 sm:p-8 overflow-x-auto shadow-xl">
             <svg
               viewBox="0 0 920 120"
               className="w-full min-w-[640px] h-auto"
               aria-label="Animated Login Telemetry Pipeline"
             >
-              {/* Node 1 */}
               <rect
                 x="10"
                 y="24"
                 width="200"
                 height="72"
-                fill="#08090a"
-                stroke="rgba(244,243,238,0.25)"
+                fill="#06080d"
+                stroke="rgba(255,255,255,0.28)"
               />
               <text
                 x="110"
                 y="54"
                 textAnchor="middle"
-                fill="#f4f3ee"
+                fill="#ffffff"
                 fontSize="12"
                 fontFamily="monospace"
                 fontWeight="bold"
@@ -71,14 +69,13 @@ export default async function IntegrationsPage() {
                 x="110"
                 y="74"
                 textAnchor="middle"
-                fill="rgba(244,243,238,0.5)"
+                fill="rgba(255,255,255,0.55)"
                 fontSize="10"
                 fontFamily="monospace"
               >
                 POST /api/ingest/login
               </text>
 
-              {/* Animated Connector 1 */}
               <line
                 x1="210"
                 y1="60"
@@ -91,13 +88,12 @@ export default async function IntegrationsPage() {
               />
               <circle cx="278" cy="60" r="4" fill="#c8ff2e" />
 
-              {/* Node 2 */}
               <rect
                 x="345"
                 y="24"
                 width="230"
                 height="72"
-                fill="rgba(200,255,46,0.08)"
+                fill="rgba(200,255,46,0.1)"
                 stroke="#c8ff2e"
               />
               <text
@@ -115,14 +111,13 @@ export default async function IntegrationsPage() {
                 x="460"
                 y="74"
                 textAnchor="middle"
-                fill="rgba(244,243,238,0.65)"
+                fill="rgba(255,255,255,0.7)"
                 fontSize="10"
                 fontFamily="monospace"
               >
                 Geo-IP + Velocity + Device
               </text>
 
-              {/* Animated Connector 2 */}
               <line
                 x1="575"
                 y1="60"
@@ -135,13 +130,12 @@ export default async function IntegrationsPage() {
               />
               <circle cx="642" cy="60" r="4" fill="#ff4d2e" />
 
-              {/* Node 3 */}
               <rect
                 x="710"
                 y="24"
                 width="200"
                 height="72"
-                fill="rgba(255,77,46,0.1)"
+                fill="rgba(255,77,46,0.12)"
                 stroke="#ff4d2e"
               />
               <text
@@ -159,7 +153,7 @@ export default async function IntegrationsPage() {
                 x="810"
                 y="74"
                 textAnchor="middle"
-                fill="rgba(244,243,238,0.65)"
+                fill="rgba(255,255,255,0.7)"
                 fontSize="10"
                 fontFamily="monospace"
               >
@@ -174,19 +168,16 @@ export default async function IntegrationsPage() {
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e] mb-2">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-2">
               LIVE CODE SNIPPETS
             </div>
-            <h2
-              className="text-3xl font-semibold tracking-[-0.03em]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               Copy, paste, and start scoring logins.
             </h2>
           </div>
           <Link
             href={isAuthenticated ? "/dashboard" : "/signup"}
-            className="inline-flex items-center gap-2 bg-[#f4f3ee] text-[#08090a] px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#c8ff2e] transition-colors shrink-0"
+            className="inline-flex items-center gap-2 bg-[#0b0f17] text-white px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider hover:bg-emerald-700 transition-colors shrink-0"
           >
             Generate Domain API Key
             <ArrowUpRight className="w-4 h-4" />
@@ -216,16 +207,11 @@ export default async function IntegrationsPage() {
           ].map((item) => (
             <div
               key={item.title}
-              className="border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 space-y-3"
+              className="border border-slate-200 bg-[#f8fafc] p-6 space-y-3"
             >
-              <item.icon className="w-5 h-5 text-[#c8ff2e]" />
-              <h3
-                className="text-lg font-semibold text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {item.title}
-              </h3>
-              <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+              <item.icon className="w-5 h-5 text-emerald-700" />
+              <h3 className="text-lg font-bold text-[#0b0f17]">{item.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
                 {item.desc}
               </p>
             </div>
@@ -233,39 +219,39 @@ export default async function IntegrationsPage() {
         </div>
 
         {/* Full REST API Specification Reference */}
-        <div className="pt-12 border-t border-[#f4f3ee]/10 space-y-8">
+        <div className="pt-12 border-t border-slate-200 space-y-8">
           <div className="max-w-2xl space-y-2">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
               ENDPOINT REFERENCE
             </div>
-            <h2
-              className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               POST /api/ingest/login
             </h2>
-            <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Authenticate every request with your domain&apos;s{" "}
-              <code className="font-mono text-[#c8ff2e]">x-api-key</code>{" "}
+              <code className="font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5">
+                x-api-key
+              </code>{" "}
               header. Only{" "}
-              <code className="font-mono text-[#f4f3ee]">accountEmail</code> is
-              strictly required—IP, city, country, ISP, and device are
+              <code className="font-mono text-[#0b0f17] bg-slate-100 px-1.5 py-0.5">
+                accountEmail
+              </code>{" "}
+              is strictly required—IP, city, country, ISP, and device are
               automatically enriched when omitted.
             </p>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-6">
-            {/* Request Fields Table */}
-            <div className="lg:col-span-8 border border-[#f4f3ee]/12 bg-[#0b0d10] overflow-x-auto">
+            <div className="lg:col-span-8 border border-slate-200 bg-white overflow-x-auto shadow-xs">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+                  <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[11px] uppercase tracking-wider text-slate-500">
                     <th className="py-3.5 px-5">Field</th>
                     <th className="py-3.5 px-5">Required</th>
                     <th className="py-3.5 px-5">Description</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f4f3ee]/10 text-xs">
+                <tbody className="divide-y divide-slate-200 text-xs">
                   {[
                     [
                       "accountEmail",
@@ -288,38 +274,45 @@ export default async function IntegrationsPage() {
                       "Automatically resolved server-side from ipAddress if not supplied in the body.",
                     ],
                   ].map(([field, req, desc]) => (
-                    <tr key={field} className="hover:bg-[#f4f3ee]/[0.02]">
-                      <td className="py-3.5 px-5 font-mono text-[#c8ff2e]">
+                    <tr key={field} className="hover:bg-slate-50">
+                      <td className="py-3.5 px-5 font-mono font-bold text-emerald-700">
                         {field}
                       </td>
-                      <td className="py-3.5 px-5 font-mono text-[#f4f3ee]/80">
+                      <td className="py-3.5 px-5 font-mono font-semibold text-[#0b0f17]">
                         {req}
                       </td>
-                      <td className="py-3.5 px-5 text-[#f4f3ee]/65">{desc}</td>
+                      <td className="py-3.5 px-5 text-slate-600">{desc}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            {/* HTTP Status Codes */}
-            <div className="lg:col-span-4 border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 space-y-4">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+            <div className="lg:col-span-4 border border-slate-200 bg-[#f8fafc] p-6 space-y-4">
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 HTTP Status Codes
               </div>
               <div className="space-y-3 font-mono text-xs">
                 {[
-                  ["201", "text-[#c8ff2e]", "Event scored & stored with verdict"],
-                  ["400", "text-amber-400", "Missing accountEmail in JSON body"],
-                  ["401", "text-[#ff4d2e]", "Missing or invalid x-api-key"],
-                  ["403", "text-[#ff4d2e]", "Domain protection is paused"],
+                  [
+                    "201",
+                    "text-emerald-700",
+                    "Event scored & stored with verdict",
+                  ],
+                  [
+                    "400",
+                    "text-amber-700",
+                    "Missing accountEmail in JSON body",
+                  ],
+                  ["401", "text-red-600", "Missing or invalid x-api-key"],
+                  ["403", "text-red-600", "Domain protection is paused"],
                 ].map(([code, cls, meaning]) => (
                   <div
                     key={code}
-                    className="flex items-start gap-3 border-b border-[#f4f3ee]/10 pb-2.5 last:border-b-0 last:pb-0"
+                    className="flex items-start gap-3 border-b border-slate-200 pb-2.5 last:border-b-0 last:pb-0"
                   >
                     <span className={`font-bold ${cls}`}>{code}</span>
-                    <span className="text-[#f4f3ee]/65 font-sans text-xs">
+                    <span className="text-slate-600 font-sans text-xs">
                       {meaning}
                     </span>
                   </div>

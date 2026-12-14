@@ -123,58 +123,52 @@ export function LandingInteractive({
   const midY = Math.min(scenario.originCoords.y, scenario.rogueCoords.y) - 52;
   const arcPath = `M ${scenario.originCoords.x} ${scenario.originCoords.y} Q ${midX} ${midY} ${scenario.rogueCoords.x} ${scenario.rogueCoords.y}`;
 
-  // Animated radial SVG gauge calculation
   const gaugeRadius = 32;
   const gaugeCircumference = 2 * Math.PI * gaugeRadius;
   const gaugeOffset =
     gaugeCircumference - (scenario.riskScore / 100) * gaugeCircumference;
 
   return (
-    <div className="min-h-screen bg-[#08090a] text-[#f4f3ee] selection:bg-[#c8ff2e] selection:text-[#08090a]">
+    <div className="min-h-screen bg-white text-[#0b0f17] selection:bg-emerald-600 selection:text-white">
       <SiteHeader isAuthenticated={isAuthenticated} />
 
-      {/* HERO SECTION WITH ANIMATED ORBITAL & GEODESIC GRAPHICS */}
-      <section className="border-b border-[#f4f3ee]/10 bg-tactical-lines relative overflow-hidden">
-        {/* Ambient Green Particle Field */}
-        <ParticleField count={52} linkDistance={135} opacity={0.85} />
-        {/* Ambient kinetic glow orbs */}
-        <div className="pointer-events-none absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full bg-[#c8ff2e]/[0.05] blur-[120px]" />
-        <div className="pointer-events-none absolute bottom-0 right-10 w-[440px] h-[440px] rounded-full bg-[#ff4d2e]/[0.07] blur-[130px]" />
+      {/* HERO SECTION: CRISP WHITE EDITORIAL + HIGH-CONTRAST OBSIDIAN RADAR */}
+      <section className="border-b border-slate-200 bg-tactical-lines relative overflow-hidden">
+        <ParticleField count={44} linkDistance={130} opacity={0.75} theme="light" />
 
         <div className="max-w-[1380px] mx-auto grid lg:grid-cols-12 relative z-10">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 lg:border-r border-[#f4f3ee]/10 flex flex-col justify-between gap-10">
+          {/* Left Editorial Column (Pure White Contrast) */}
+          <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 lg:border-r border-slate-200 bg-white/80 backdrop-blur-[2px] flex flex-col justify-between gap-10">
             <div className="space-y-7">
-              <div className="flex items-center justify-between border-b border-[#f4f3ee]/10 pb-4 text-[11px] font-mono uppercase tracking-[0.18em]">
-                <span className="inline-flex items-center gap-2 text-[#c8ff2e]">
-                  <span className="w-2 h-2 rounded-full bg-[#c8ff2e] animate-pulse" />
+              <div className="flex items-center justify-between border-b border-slate-200 pb-4 text-[11px] font-mono uppercase tracking-[0.16em]">
+                <span className="inline-flex items-center gap-2 text-emerald-700 font-bold">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
                   DOMAIN SECURITY INTELLIGENCE
                 </span>
-                <span className="text-[#f4f3ee]/45">REAL-TIME DEFENSE</span>
+                <span className="text-slate-500 font-semibold">
+                  REAL-TIME DEFENSE
+                </span>
               </div>
 
-              <h1
-                className="text-4xl sm:text-6xl xl:text-[64px] font-semibold tracking-[-0.035em] leading-[0.98] text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h1 className="text-4xl sm:text-5xl xl:text-[58px] font-bold tracking-[-0.03em] leading-[1.03] text-[#0b0f17]">
                 Every rogue IP.
                 <br />
                 Every foreign login.
                 <br />
-                <span className="text-[#ff4d2e]">Caught in transit.</span>
+                <span className="text-red-600">Caught in transit.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#f4f3ee]/65 leading-relaxed max-w-xl">
-                AccessGuard is a dedicated domain security platform. Connect your
-                critical domains and expose unusual IP addresses, unexpected
-                countries, and impossible-travel logins before hijacked sessions
-                touch your infrastructure.
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                AccessGuard is a dedicated domain security platform. Connect
+                your critical domains and expose unusual IP addresses,
+                unexpected countries, and impossible-travel logins before
+                hijacked sessions touch your infrastructure.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href={isAuthenticated ? "/dashboard" : "/signup"}
-                  className="inline-flex items-center gap-2.5 bg-[#c8ff2e] text-[#08090a] px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-[0.14em] hover:bg-[#d8ff66] transition-all"
+                  className="inline-flex items-center gap-2.5 bg-[#0b0f17] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-[0.14em] hover:bg-emerald-700 transition-all shadow-sm"
                 >
                   {isAuthenticated
                     ? "Enter Command Center"
@@ -183,7 +177,7 @@ export function LandingInteractive({
                 </Link>
                 <Link
                   href="/platform"
-                  className="inline-flex items-center gap-2 border border-[#f4f3ee]/20 bg-[#0d0f12] px-6 py-3.5 text-xs font-mono uppercase tracking-[0.14em] text-[#f4f3ee] hover:border-[#c8ff2e]/60 hover:text-[#c8ff2e] transition-all"
+                  className="inline-flex items-center gap-2 border border-slate-300 bg-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#0b0f17] hover:border-[#0b0f17] hover:bg-slate-50 transition-all"
                 >
                   Explore Platform
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -192,52 +186,49 @@ export function LandingInteractive({
             </div>
 
             {/* Bottom Precision Telemetry Strip */}
-            <div className="grid grid-cols-3 border-t border-[#f4f3ee]/10 pt-6 gap-4">
+            <div className="grid grid-cols-3 border-t border-slate-200 pt-6 gap-4">
               <div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#f4f3ee]/45">
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 font-semibold">
                   Coverage
                 </div>
-                <div
-                  className="mt-1 text-2xl sm:text-3xl font-semibold font-mono text-[#f4f3ee]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  24/7 <span className="text-xs text-[#c8ff2e]">ACTIVE</span>
+                <div className="mt-1 text-2xl sm:text-3xl font-bold font-mono text-[#0b0f17]">
+                  24/7{" "}
+                  <span className="text-xs text-emerald-700 font-bold">
+                    ACTIVE
+                  </span>
                 </div>
               </div>
-              <div className="border-l border-[#f4f3ee]/10 pl-4">
-                <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#f4f3ee]/45">
+              <div className="border-l border-slate-200 pl-4">
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 font-semibold">
                   Scoring Latency
                 </div>
-                <div
-                  className="mt-1 text-2xl sm:text-3xl font-semibold font-mono text-[#f4f3ee]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  38<span className="text-xs text-[#f4f3ee]/50">ms</span>
+                <div className="mt-1 text-2xl sm:text-3xl font-bold font-mono text-[#0b0f17]">
+                  38<span className="text-xs text-slate-500">ms</span>
                 </div>
               </div>
-              <div className="border-l border-[#f4f3ee]/10 pl-4">
-                <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#f4f3ee]/45">
+              <div className="border-l border-slate-200 pl-4">
+                <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500 font-semibold">
                   Defense Model
                 </div>
-                <div
-                  className="mt-1 text-2xl sm:text-3xl font-semibold font-mono text-[#f4f3ee]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  ZERO<span className="text-xs text-[#c8ff2e]">-TRUST</span>
+                <div className="mt-1 text-2xl sm:text-3xl font-bold font-mono text-[#0b0f17]">
+                  ZERO
+                  <span className="text-xs text-emerald-700 font-bold">
+                    -TRUST
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Interactive Animated Threat Visualizer */}
-          <div className="lg:col-span-6 bg-[#0b0d10]/90 p-6 sm:p-10 flex flex-col justify-between gap-5">
+          {/* Right High-Contrast White Telemetry Console */}
+          <div className="lg:col-span-6 bg-[#f8fafc]/90 backdrop-blur-[2px] text-[#0b0f17] p-6 sm:p-10 flex flex-col justify-between gap-5">
             {/* Scenario Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#f4f3ee]/65">
-                <Crosshair className="w-3.5 h-3.5 text-[#ff4d2e]" />
+              <div className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-slate-700">
+                <Crosshair className="w-3.5 h-3.5 text-red-600" />
                 Interactive Intercept Radar
               </div>
-              <div className="inline-flex border border-[#f4f3ee]/15 bg-[#08090a]">
+              <div className="inline-flex border border-slate-300 bg-white shadow-2xs">
                 {SCENARIOS.map((sc, idx) => (
                   <button
                     key={sc.id}
@@ -245,8 +236,8 @@ export function LandingInteractive({
                     onClick={() => setActiveScenarioIdx(idx)}
                     className={`px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                       activeScenarioIdx === idx
-                        ? "bg-[#f4f3ee] text-[#08090a] font-bold"
-                        : "text-[#f4f3ee]/55 hover:text-[#f4f3ee]"
+                        ? "bg-[#0b0f17] text-white font-bold"
+                        : "text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100"
                     }`}
                   >
                     0{idx + 1} · {sc.title.split(" ")[0]}
@@ -255,18 +246,17 @@ export function LandingInteractive({
               </div>
             </div>
 
-            {/* Animated Vector Map + Vertical Laser Scanline */}
-            <div className="relative border border-[#f4f3ee]/12 bg-[#07080a] overflow-hidden">
-              {/* Animated vertical scan beam */}
-              <div className="pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-[#c8ff2e]/[0.07] to-transparent animate-scan-vertical z-10" />
+            {/* Animated Vector Map + Vertical Scanline on Crisp White */}
+            <div className="relative border border-slate-200 bg-white overflow-hidden shadow-xs">
+              <div className="pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-emerald-500/[0.08] to-transparent animate-scan-vertical z-10" />
 
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#f4f3ee]/10 text-[10px] font-mono text-[#f4f3ee]/50 relative z-20 bg-[#07080a]/80">
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 text-[10px] font-mono text-slate-500 relative z-20 bg-slate-50">
                 <span>
                   TARGET:{" "}
-                  <strong className="text-[#f4f3ee]">{scenario.domain}</strong>
+                  <strong className="text-[#0b0f17]">{scenario.domain}</strong>
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[#ff4d2e] font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d2e] animate-ping" />
+                <span className="inline-flex items-center gap-1.5 text-red-600 font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                   {scenario.severity} ANOMALY
                 </span>
               </div>
@@ -277,15 +267,14 @@ export function LandingInteractive({
                   className="w-full h-auto"
                   aria-label="Animated Geo-IP Intercept Vector Map"
                 >
-                  {/* Animated Orbital Target Rings behind map */}
-                  <g opacity="0.22">
+                  <g opacity="0.35">
                     <circle
                       cx="320"
                       cy="125"
                       r="96"
                       fill="none"
-                      stroke="#c8ff2e"
-                      strokeWidth="0.8"
+                      stroke="#059669"
+                      strokeWidth="0.9"
                       strokeDasharray="4 8"
                       className="animate-orbit-slow"
                     />
@@ -294,14 +283,13 @@ export function LandingInteractive({
                       cy="125"
                       r="68"
                       fill="none"
-                      stroke="#ff4d2e"
-                      strokeWidth="0.8"
+                      stroke="#dc2626"
+                      strokeWidth="0.9"
                       strokeDasharray="10 6"
                       className="animate-orbit-reverse"
                     />
                   </g>
 
-                  {/* Meridian & Parallel Grid Lines */}
                   {[50, 100, 150, 200].map((y) => (
                     <line
                       key={`lat-${y}`}
@@ -309,7 +297,7 @@ export function LandingInteractive({
                       y1={y}
                       x2="640"
                       y2={y}
-                      stroke="rgba(244,243,238,0.06)"
+                      stroke="rgba(15,23,42,0.06)"
                       strokeWidth="1"
                     />
                   ))}
@@ -320,16 +308,15 @@ export function LandingInteractive({
                       y1="0"
                       x2={x}
                       y2="250"
-                      stroke="rgba(244,243,238,0.06)"
+                      stroke="rgba(15,23,42,0.06)"
                       strokeWidth="1"
                     />
                   ))}
 
-                  {/* Minimalist Continental Silhouettes */}
                   <g
-                    fill="rgba(244,243,238,0.07)"
-                    stroke="rgba(244,243,238,0.16)"
-                    strokeWidth="0.75"
+                    fill="rgba(15,23,42,0.07)"
+                    stroke="rgba(15,23,42,0.18)"
+                    strokeWidth="0.8"
                   >
                     <path d="M55,62 L185,54 L212,92 L190,136 L142,155 L92,138 L66,105 Z" />
                     <path d="M168,162 L222,175 L210,232 L174,236 L154,195 Z" />
@@ -339,64 +326,62 @@ export function LandingInteractive({
                     <path d="M526,204 L594,202 L600,236 L534,238 Z" />
                   </g>
 
-                  {/* Geodesic Glow + Animated Dashed Arc */}
                   <path
                     d={arcPath}
                     fill="none"
-                    stroke="rgba(255,77,46,0.28)"
+                    stroke="rgba(220,38,38,0.22)"
                     strokeWidth="6"
                   />
                   <path
                     d={arcPath}
                     fill="none"
-                    stroke="#ff4d2e"
-                    strokeWidth="2"
+                    stroke="#dc2626"
+                    strokeWidth="2.2"
                     strokeDasharray="6 6"
                     className="animate-dash-flow"
                   />
 
-                  {/* Baseline Origin Node */}
                   <g>
                     <circle
                       cx={scenario.originCoords.x}
                       cy={scenario.originCoords.y}
                       r="5"
-                      fill="#c8ff2e"
+                      fill="#047857"
                     />
                     <circle
                       cx={scenario.originCoords.x}
                       cy={scenario.originCoords.y}
                       r="12"
                       fill="none"
-                      stroke="#c8ff2e"
+                      stroke="#047857"
                       strokeOpacity="0.45"
                     />
                     <text
                       x={scenario.originCoords.x}
                       y={scenario.originCoords.y + 22}
                       textAnchor="middle"
-                      fill="#c8ff2e"
+                      fill="#047857"
                       fontSize="9"
                       fontFamily="monospace"
+                      fontWeight="bold"
                     >
                       BASELINE: {scenario.originCity.toUpperCase()}
                     </text>
                   </g>
 
-                  {/* Rogue Anomaly Node with Rotating Crosshair */}
                   <g>
                     <circle
                       cx={scenario.rogueCoords.x}
                       cy={scenario.rogueCoords.y}
                       r="6"
-                      fill="#ff4d2e"
+                      fill="#dc2626"
                     />
                     <circle
                       cx={scenario.rogueCoords.x}
                       cy={scenario.rogueCoords.y}
                       r="18"
                       fill="none"
-                      stroke="#ff4d2e"
+                      stroke="#dc2626"
                       strokeWidth="1.4"
                       strokeDasharray="4 4"
                     />
@@ -404,7 +389,7 @@ export function LandingInteractive({
                       x={scenario.rogueCoords.x}
                       y={scenario.rogueCoords.y - 22}
                       textAnchor="middle"
-                      fill="#ff4d2e"
+                      fill="#dc2626"
                       fontSize="9"
                       fontFamily="monospace"
                       fontWeight="bold"
@@ -417,9 +402,8 @@ export function LandingInteractive({
             </div>
 
             {/* Animated Risk Dial + Packet Readout */}
-            <div className="grid sm:grid-cols-12 gap-4 items-center border border-[#f4f3ee]/12 bg-[#08090a] p-4">
-              {/* Animated Radial SVG Risk Dial */}
-              <div className="sm:col-span-4 flex items-center gap-3 sm:border-r border-[#f4f3ee]/10 sm:pr-4">
+            <div className="grid sm:grid-cols-12 gap-4 items-center border border-slate-200 bg-white p-4 shadow-xs">
+              <div className="sm:col-span-4 flex items-center gap-3 sm:border-r border-slate-200 sm:pr-4">
                 <div className="relative w-20 h-20 shrink-0 flex items-center justify-center">
                   <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
                     <circle
@@ -427,7 +411,7 @@ export function LandingInteractive({
                       cy="40"
                       r={gaugeRadius}
                       fill="none"
-                      stroke="rgba(244,243,238,0.1)"
+                      stroke="#e2e8f0"
                       strokeWidth="6"
                     />
                     <circle
@@ -435,7 +419,7 @@ export function LandingInteractive({
                       cy="40"
                       r={gaugeRadius}
                       fill="none"
-                      stroke="#ff4d2e"
+                      stroke="#dc2626"
                       strokeWidth="6"
                       strokeDasharray={gaugeCircumference}
                       strokeDashoffset={gaugeOffset}
@@ -444,39 +428,44 @@ export function LandingInteractive({
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center font-mono">
-                    <span className="text-lg font-bold text-[#ff4d2e] leading-none">
+                    <span className="text-lg font-bold text-red-600 leading-none">
                       {scenario.riskScore}
                     </span>
-                    <span className="text-[9px] text-[#f4f3ee]/45">RISK</span>
+                    <span className="text-[9px] font-semibold text-slate-500">
+                      RISK
+                    </span>
                   </div>
                 </div>
                 <div className="font-mono text-[11px] space-y-1">
-                  <div className="text-[#f4f3ee]/45">VELOCITY</div>
-                  <div className="text-[#f4f3ee] font-semibold">
+                  <div className="text-slate-500 font-semibold">VELOCITY</div>
+                  <div className="text-[#0b0f17] font-bold">
                     {scenario.distance}
                   </div>
-                  <div className="text-[#ff4d2e]">in {scenario.elapsed}</div>
+                  <div className="text-red-600 font-bold">
+                    in {scenario.elapsed}
+                  </div>
                 </div>
               </div>
 
-              {/* Account & Flagged Signals */}
               <div className="sm:col-span-8 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                  <span className="text-[#f4f3ee] font-semibold">
+                  <span className="text-[#0b0f17] font-bold">
                     {scenario.account}
                   </span>
-                  <span className="text-[#c8ff2e]">{scenario.rogueIp}</span>
+                  <span className="text-emerald-700 font-bold">
+                    {scenario.rogueIp}
+                  </span>
                 </div>
-                <div className="text-[11px] font-mono text-[#f4f3ee]/50">
+                <div className="text-[11px] font-mono text-slate-500">
                   {scenario.asn} · {scenario.device}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {scenario.reasons.map((r) => (
                     <span
                       key={r}
-                      className="inline-flex items-center gap-1 border border-[#ff4d2e]/35 bg-[#ff4d2e]/10 px-2 py-0.5 text-[10px] font-mono text-[#ff8b75]"
+                      className="inline-flex items-center gap-1 border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-mono font-semibold text-red-700"
                     >
-                      <ShieldAlert className="w-3 h-3 text-[#ff4d2e]" />
+                      <ShieldAlert className="w-3 h-3 text-red-600" />
                       {r}
                     </span>
                   ))}
@@ -487,21 +476,18 @@ export function LandingInteractive({
         </div>
       </section>
 
-      {/* MULTI-PAGE EXPLORATION HUB WITH ANIMATED GRAPHICS */}
+      {/* MULTI-PAGE EXPLORATION HUB */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e] mb-3">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
               ARCHITECTURE MODULES
             </div>
-            <h2
-              className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               Built for precision domain defense.
             </h2>
           </div>
-          <p className="text-sm text-[#f4f3ee]/60 max-w-md">
+          <p className="text-sm text-slate-600 max-w-md leading-relaxed">
             Explore dedicated breakdowns of our multi-domain perimeter engine,
             developer webhook integrations, and zero-trust security guarantees.
           </p>
@@ -511,20 +497,19 @@ export function LandingInteractive({
           {/* Card 1 -> /platform */}
           <Link
             href="/platform"
-            className="group border border-[#f4f3ee]/12 bg-[#0b0d10] hover:border-[#c8ff2e]/60 transition-all p-7 flex flex-col justify-between gap-8"
+            className="group border border-slate-200 bg-white hover:border-[#0b0f17] hover:shadow-lg transition-all p-7 flex flex-col justify-between gap-8"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-[11px] font-mono text-[#c8ff2e]">
+                <span className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-emerald-700">
                   <Layers className="w-4 h-4" />
                   01 // PLATFORM
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-[#f4f3ee]/40 group-hover:text-[#c8ff2e] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#0b0f17] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
 
-              {/* Animated 4-Slot Graphic */}
-              <div className="border border-[#f4f3ee]/10 bg-[#07080a] p-4 space-y-2.5 animate-float">
-                <div className="flex justify-between font-mono text-[10px] text-[#f4f3ee]/45">
+              <div className="border border-slate-200 bg-[#0b0f17] p-4 space-y-2.5 animate-float">
+                <div className="flex justify-between font-mono text-[10px] text-slate-400">
                   <span>ISOLATED PERIMETER</span>
                   <span className="text-[#c8ff2e]">MULTI-DOMAIN</span>
                 </div>
@@ -538,24 +523,22 @@ export function LandingInteractive({
                   <div className="h-8 bg-[#c8ff2e]/20 border border-[#c8ff2e]/60 flex items-center justify-center font-mono text-[10px] text-[#c8ff2e]">
                     03
                   </div>
-                  <div className="h-8 border border-dashed border-[#f4f3ee]/25 flex items-center justify-center font-mono text-[10px] text-[#f4f3ee]/40">
+                  <div className="h-8 border border-dashed border-slate-600 flex items-center justify-center font-mono text-[10px] text-slate-400">
                     +
                   </div>
                 </div>
               </div>
 
-              <h3
-                className="text-2xl font-semibold text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h3 className="text-xl font-bold text-[#0b0f17]">
                 Detection Engine &amp; Isolated Perimeters
               </h3>
-              <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 See how AccessGuard scores impossible travel, isolates each
-                domain&apos;s telemetry stream, and surfaces instant triage actions.
+                domain&apos;s telemetry stream, and surfaces instant triage
+                actions.
               </p>
             </div>
-            <div className="text-xs font-mono uppercase tracking-wider text-[#c8ff2e]">
+            <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 group-hover:text-[#0b0f17]">
               Inspect Platform →
             </div>
           </Link>
@@ -563,33 +546,32 @@ export function LandingInteractive({
           {/* Card 2 -> /integrations */}
           <Link
             href="/integrations"
-            className="group border border-[#f4f3ee]/12 bg-[#0b0d10] hover:border-[#c8ff2e]/60 transition-all p-7 flex flex-col justify-between gap-8"
+            className="group border border-slate-200 bg-white hover:border-[#0b0f17] hover:shadow-lg transition-all p-7 flex flex-col justify-between gap-8"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-[11px] font-mono text-[#c8ff2e]">
+                <span className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-emerald-700">
                   <Terminal className="w-4 h-4" />
                   02 // INTEGRATIONS
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-[#f4f3ee]/40 group-hover:text-[#c8ff2e] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#0b0f17] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
 
-              {/* Animated Webhook Flow Graphic */}
-              <div className="border border-[#f4f3ee]/10 bg-[#07080a] p-4 animate-float-delayed">
+              <div className="border border-slate-200 bg-[#0b0f17] p-4 animate-float-delayed">
                 <svg viewBox="0 0 260 54" className="w-full h-12">
                   <rect
                     x="4"
                     y="12"
                     width="64"
                     height="30"
-                    fill="#0d0f12"
-                    stroke="rgba(244,243,238,0.25)"
+                    fill="#111827"
+                    stroke="rgba(255,255,255,0.28)"
                   />
                   <text
                     x="36"
                     y="31"
                     textAnchor="middle"
-                    fill="#f4f3ee"
+                    fill="#ffffff"
                     fontSize="8"
                     fontFamily="monospace"
                   >
@@ -610,7 +592,7 @@ export function LandingInteractive({
                     y="12"
                     width="58"
                     height="30"
-                    fill="rgba(200,255,46,0.12)"
+                    fill="rgba(200,255,46,0.14)"
                     stroke="#c8ff2e"
                   />
                   <text
@@ -638,7 +620,7 @@ export function LandingInteractive({
                     y="12"
                     width="60"
                     height="30"
-                    fill="rgba(255,77,46,0.14)"
+                    fill="rgba(255,77,46,0.16)"
                     stroke="#ff4d2e"
                   />
                   <text
@@ -654,18 +636,15 @@ export function LandingInteractive({
                 </svg>
               </div>
 
-              <h3
-                className="text-2xl font-semibold text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h3 className="text-xl font-bold text-[#0b0f17]">
                 One-Call REST API &amp; Code Hooks
               </h3>
-              <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 Copy ready-to-deploy Next.js, Express, Python, and cURL login
                 hooks authenticated with per-domain API keys.
               </p>
             </div>
-            <div className="text-xs font-mono uppercase tracking-wider text-[#c8ff2e]">
+            <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 group-hover:text-[#0b0f17]">
               View Integrations →
             </div>
           </Link>
@@ -673,42 +652,38 @@ export function LandingInteractive({
           {/* Card 3 -> /security */}
           <Link
             href="/security"
-            className="group border border-[#f4f3ee]/12 bg-[#0b0d10] hover:border-[#c8ff2e]/60 transition-all p-7 flex flex-col justify-between gap-8"
+            className="group border border-slate-200 bg-white hover:border-[#0b0f17] hover:shadow-lg transition-all p-7 flex flex-col justify-between gap-8"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-[11px] font-mono text-[#c8ff2e]">
+                <span className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-emerald-700">
                   <ShieldCheck className="w-4 h-4" />
                   03 // SECURITY
                 </span>
-                <ArrowUpRight className="w-4 h-4 text-[#f4f3ee]/40 group-hover:text-[#c8ff2e] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#0b0f17] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
               </div>
 
-              {/* Animated Shield Orbit Graphic */}
-              <div className="border border-[#f4f3ee]/10 bg-[#07080a] p-3 flex items-center justify-center h-[74px]">
+              <div className="border border-slate-200 bg-[#0b0f17] p-3 flex items-center justify-center h-[74px]">
                 <div className="relative w-14 h-14 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full border border-[#c8ff2e]/35 border-dashed animate-orbit-slow" />
-                  <div className="absolute inset-2 rounded-full border border-[#ff4d2e]/40 animate-orbit-reverse" />
+                  <div className="absolute inset-0 rounded-full border border-[#c8ff2e]/40 border-dashed animate-orbit-slow" />
+                  <div className="absolute inset-2 rounded-full border border-[#ff4d2e]/45 animate-orbit-reverse" />
                   <Lock className="w-4 h-4 text-[#c8ff2e]" />
                 </div>
                 <div className="ml-4 font-mono text-[10px] space-y-1">
                   <div className="text-[#c8ff2e]">HTTP-ONLY SESSIONS</div>
-                  <div className="text-[#f4f3ee]/50">BCRYPT + SIGNED JWT</div>
+                  <div className="text-slate-400">BCRYPT + SIGNED JWT</div>
                 </div>
               </div>
 
-              <h3
-                className="text-2xl font-semibold text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h3 className="text-xl font-bold text-[#0b0f17]">
                 Zero-Trust Architecture &amp; Briefing
               </h3>
-              <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-                Compare AccessGuard against raw server logs, review our encryption
-                controls, and read the technical engineering FAQ.
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Compare AccessGuard against raw server logs, review our
+                encryption controls, and read the technical engineering FAQ.
               </p>
             </div>
-            <div className="text-xs font-mono uppercase tracking-wider text-[#c8ff2e]">
+            <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 group-hover:text-[#0b0f17]">
               Read Security Specs →
             </div>
           </Link>
@@ -716,32 +691,27 @@ export function LandingInteractive({
       </section>
 
       {/* ANATOMY OF AN INTERCEPT — 38MS LIFECYCLE */}
-      <section className="border-y border-[#f4f3ee]/10 bg-[#0b0d10]">
+      <section className="border-y border-slate-200 bg-[#f6f8fa]">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e] mb-3">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
                 <Clock className="w-3.5 h-3.5" />
                 ANATOMY OF AN INTERCEPT
               </div>
-              <h2
-                className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#f4f3ee] leading-[1.05]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17] leading-[1.06]">
                 What happens in 38 milliseconds.
               </h2>
             </div>
-            <p className="text-sm text-[#f4f3ee]/60 max-w-md leading-relaxed">
+            <p className="text-sm text-slate-600 max-w-md leading-relaxed">
               From the moment a user submits credentials on your domain to the
               instant an impossible-travel alert reaches your console—every step
               runs automatically with zero manual overhead.
             </p>
           </div>
 
-          {/* 4-Stage Millisecond Pipeline */}
           <div className="relative">
-            {/* Subtle connecting rail on desktop */}
-            <div className="hidden lg:block absolute top-11 left-0 right-0 h-px bg-gradient-to-r from-[#c8ff2e]/40 via-[#f4f3ee]/20 to-[#ff4d2e]/50" />
+            <div className="hidden lg:block absolute top-11 left-0 right-0 h-px bg-gradient-to-r from-emerald-500/60 via-slate-300 to-red-500/60" />
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
               {[
@@ -750,33 +720,33 @@ export function LandingInteractive({
                   step: "STAGE 01",
                   title: "Login Event Captured",
                   desc: "Your domain sends the account email, IP address, and user-agent via a single lightweight HTTPS call.",
-                  accent: "text-[#c8ff2e] border-[#c8ff2e]/40 bg-[#c8ff2e]/10",
+                  accent: "text-emerald-800 border-emerald-300 bg-emerald-50",
                 },
                 {
                   ms: "12ms",
                   step: "STAGE 02",
                   title: "Geo-IP & ISP Resolved",
                   desc: "AccessGuard automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
-                  accent: "text-[#f4f3ee] border-[#f4f3ee]/25 bg-[#f4f3ee]/5",
+                  accent: "text-[#0b0f17] border-slate-300 bg-slate-100",
                 },
                 {
                   ms: "26ms",
                   step: "STAGE 03",
                   title: "Baseline & Velocity Scored",
                   desc: "Compares against the account's historical login baseline to detect foreign origins, rogue IPs, and impossible travel.",
-                  accent: "text-[#f4f3ee] border-[#f4f3ee]/25 bg-[#f4f3ee]/5",
+                  accent: "text-[#0b0f17] border-slate-300 bg-slate-100",
                 },
                 {
                   ms: "38ms",
                   step: "STAGE 04",
                   title: "Verdict & Instant Alert",
                   desc: "Returns a real-time 0–100 risk verdict to your app and surfaces the flagged session in your security console.",
-                  accent: "text-[#ff4d2e] border-[#ff4d2e]/45 bg-[#ff4d2e]/10",
+                  accent: "text-red-700 border-red-300 bg-red-50",
                 },
               ].map((stage) => (
                 <div
                   key={stage.ms}
-                  className="border border-[#f4f3ee]/12 bg-[#08090a] p-6 flex flex-col justify-between gap-6 hover:border-[#f4f3ee]/25 transition-colors"
+                  className="border border-slate-200 bg-white p-6 flex flex-col justify-between gap-6 hover:border-[#0b0f17] transition-colors shadow-xs"
                 >
                   <div className="flex items-center justify-between">
                     <span
@@ -784,18 +754,15 @@ export function LandingInteractive({
                     >
                       {stage.ms}
                     </span>
-                    <span className="text-[10px] font-mono tracking-[0.18em] text-[#f4f3ee]/40">
+                    <span className="text-[10px] font-mono tracking-[0.16em] text-slate-500 font-semibold">
                       {stage.step}
                     </span>
                   </div>
                   <div className="space-y-2.5">
-                    <h3
-                      className="text-lg font-semibold text-[#f4f3ee]"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
+                    <h3 className="text-lg font-bold text-[#0b0f17]">
                       {stage.title}
                     </h3>
-                    <p className="text-sm text-[#f4f3ee]/55 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       {stage.desc}
                     </p>
                   </div>
@@ -807,22 +774,18 @@ export function LandingInteractive({
       </section>
 
       {/* HIGH-STAKES LOGIN SURFACES & POSTURE SHOWCASE */}
-      <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-[#f4f3ee]/10">
+      <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-slate-200">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
-          {/* Left: Domain Surfaces Grid */}
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
                 <Globe2 className="w-3.5 h-3.5" />
                 EVERY CRITICAL LOGIN SURFACE
               </div>
-              <h2
-                className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#f4f3ee] leading-[1.06]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17] leading-[1.06]">
                 Tailored protection for every domain you run.
               </h2>
-              <p className="text-sm sm:text-base text-[#f4f3ee]/60 max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
                 Different domains carry different risk profiles. Tune
                 sensitivity independently—keep customer apps smooth while
                 locking admin portals to strict or paranoid rules.
@@ -858,23 +821,20 @@ export function LandingInteractive({
               ].map((surface) => (
                 <div
                   key={surface.host}
-                  className="border border-[#f4f3ee]/12 bg-[#0b0d10] p-5 space-y-3 hover:border-[#c8ff2e]/45 transition-colors"
+                  className="border border-slate-200 bg-[#f8fafc] p-5 space-y-3 hover:border-[#0b0f17] hover:bg-white transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                    <span className="text-[#c8ff2e] truncate">
+                    <span className="text-emerald-700 font-bold truncate">
                       {surface.host}
                     </span>
-                    <span className="text-[#f4f3ee]/45 shrink-0">
+                    <span className="text-slate-500 font-semibold shrink-0">
                       {surface.tag}
                     </span>
                   </div>
-                  <h3
-                    className="text-base font-semibold text-[#f4f3ee]"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
+                  <h3 className="text-base font-bold text-[#0b0f17]">
                     {surface.title}
                   </h3>
-                  <p className="text-xs text-[#f4f3ee]/55 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     {surface.desc}
                   </p>
                 </div>
@@ -882,14 +842,14 @@ export function LandingInteractive({
             </div>
           </div>
 
-          {/* Right: Live-Styled Domain Defense Posture Panel */}
-          <div className="lg:col-span-5 border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-[#f4f3ee]/10 pb-4">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#f4f3ee]">
+          {/* Right High-Contrast Dark Posture Panel */}
+          <div className="lg:col-span-5 border border-slate-900 bg-[#0b0f17] text-white p-6 sm:p-8 space-y-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div className="flex items-center gap-2 text-xs font-mono text-white">
                 <Activity className="w-4 h-4 text-[#c8ff2e]" />
                 DEFENSE POSTURE ENGINE
               </div>
-              <span className="text-[10px] font-mono text-[#c8ff2e] px-2 py-0.5 border border-[#c8ff2e]/30 bg-[#c8ff2e]/10">
+              <span className="text-[10px] font-mono text-[#c8ff2e] px-2 py-0.5 border border-[#c8ff2e]/35 bg-[#c8ff2e]/10">
                 ARMED
               </span>
             </div>
@@ -920,16 +880,14 @@ export function LandingInteractive({
                 <div key={row.label} className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <div className="text-sm font-medium text-[#f4f3ee]">
+                      <div className="text-sm font-bold text-white">
                         {row.label}
                       </div>
-                      <div className="text-xs text-[#f4f3ee]/45">
-                        {row.detail}
-                      </div>
+                      <div className="text-xs text-slate-400">{row.detail}</div>
                     </div>
                     <CheckCircle2 className="w-4 h-4 text-[#c8ff2e] shrink-0" />
                   </div>
-                  <div className="h-1 w-full bg-[#f4f3ee]/10">
+                  <div className="h-1 w-full bg-slate-800">
                     <div
                       className="h-full bg-gradient-to-r from-[#c8ff2e] to-emerald-400"
                       style={{ width: row.pct }}
@@ -939,13 +897,13 @@ export function LandingInteractive({
               ))}
             </div>
 
-            <div className="pt-4 border-t border-[#f4f3ee]/10 flex items-center justify-between gap-3">
-              <div className="text-xs font-mono text-[#f4f3ee]/50">
+            <div className="pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+              <div className="text-xs font-mono text-slate-400">
                 Ready to inspect the full engine?
               </div>
               <Link
                 href="/security"
-                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase text-[#c8ff2e] hover:text-[#d8ff66] transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase text-[#c8ff2e] hover:text-white transition-colors shrink-0"
               >
                 Security Specs
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -955,98 +913,94 @@ export function LandingInteractive({
         </div>
       </section>
 
-      {/* THREATS ACCESSGUARD EXPOSES — CONCRETE ATTACK BREAKDOWN */}
-      <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-[#f4f3ee]/10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff4d2e] mb-3">
-              <ShieldAlert className="w-3.5 h-3.5" />
-              THREAT COVERAGE
+      {/* THREATS ACCESSGUARD EXPOSES */}
+      <section className="bg-[#f6f8fa] border-b border-slate-200">
+        <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-red-600 mb-3">
+                <ShieldAlert className="w-3.5 h-3.5" />
+                THREAT COVERAGE
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17] leading-[1.06]">
+                Four intrusion patterns caught before damage spreads.
+              </h2>
             </div>
-            <h2
-              className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#f4f3ee] leading-[1.05]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Four intrusion patterns caught before damage spreads.
-            </h2>
+            <p className="text-sm text-slate-600 max-w-md leading-relaxed">
+              Passwords leak, cookies get phished, and staff reuse credentials.
+              AccessGuard watches the origin and physics of every sign-in so
+              stolen access never goes unnoticed.
+            </p>
           </div>
-          <p className="text-sm text-[#f4f3ee]/60 max-w-md leading-relaxed">
-            Passwords leak, cookies get phished, and staff reuse credentials.
-            AccessGuard watches the origin and physics of every sign-in so stolen
-            access never goes unnoticed.
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-2 gap-5">
-          {[
-            {
-              code: "VECTOR 01",
-              title: "Impossible-Travel Account Takeovers",
-              signal: "Cross-country login within < 3 hours",
-              what: "An attacker uses phished credentials from another continent minutes after the real employee signed in from their office.",
-              action:
-                "Flagged Critical (80–99) immediately with exact origin-to-rogue distance and elapsed minutes.",
-            },
-            {
-              code: "VECTOR 02",
-              title: "Foreign IP & Datacenter Impersonation",
-              signal: "First-seen country + cloud/Tor ASN",
-              what: "Automated scripts or remote intruders authenticate through residential proxies, Tor exit nodes, or cloud VPS servers.",
-              action:
-                "Auto-resolves city, country, and ISP from the IP and surfaces the unrecognized network on your feed.",
-            },
-            {
-              code: "VECTOR 03",
-              title: "Unrecognized Device & Headless Logins",
-              signal: "New OS / browser fingerprint delta",
-              what: "A user who always logs in from macOS Chrome suddenly authenticates from Linux Firefox or an automated headless browser.",
-              action:
-                "Adds device-delta weight to the risk score and highlights the exact user-agent mismatch.",
-            },
-            {
-              code: "VECTOR 04",
-              title: "Silent Admin Portal Compromises",
-              signal: "Paranoid baseline enforcement",
-              what: "Privileged staff accounts are targeted quietly off-hours from unfamiliar cities or mobile networks.",
-              action:
-                "Paranoid sensitivity scales every deviation by 1.3× so operators can mark safe or flag for revocation immediately.",
-            },
-          ].map((item) => (
-            <div
-              key={item.code}
-              className="border border-[#f4f3ee]/12 bg-[#0b0d10] p-6 sm:p-7 flex flex-col justify-between gap-5 hover:border-[#f4f3ee]/25 transition-colors"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3 font-mono text-[10px]">
-                  <span className="text-[#ff4d2e] font-bold tracking-wider">
-                    {item.code}
-                  </span>
-                  <span className="px-2 py-0.5 border border-[#f4f3ee]/15 bg-[#08090a] text-[#f4f3ee]/65">
-                    {item.signal}
-                  </span>
+          <div className="grid md:grid-cols-2 gap-5">
+            {[
+              {
+                code: "VECTOR 01",
+                title: "Impossible-Travel Account Takeovers",
+                signal: "Cross-country login within < 3 hours",
+                what: "An attacker uses phished credentials from another continent minutes after the real employee signed in from their office.",
+                action:
+                  "Flagged Critical (80–99) immediately with exact origin-to-rogue distance and elapsed minutes.",
+              },
+              {
+                code: "VECTOR 02",
+                title: "Foreign IP & Datacenter Impersonation",
+                signal: "First-seen country + cloud/Tor ASN",
+                what: "Automated scripts or remote intruders authenticate through residential proxies, Tor exit nodes, or cloud VPS servers.",
+                action:
+                  "Auto-resolves city, country, and ISP from the IP and surfaces the unrecognized network on your feed.",
+              },
+              {
+                code: "VECTOR 03",
+                title: "Unrecognized Device & Headless Logins",
+                signal: "New OS / browser fingerprint delta",
+                what: "A user who always logs in from macOS Chrome suddenly authenticates from Linux Firefox or an automated headless browser.",
+                action:
+                  "Adds device-delta weight to the risk score and highlights the exact user-agent mismatch.",
+              },
+              {
+                code: "VECTOR 04",
+                title: "Silent Admin Portal Compromises",
+                signal: "Paranoid baseline enforcement",
+                what: "Privileged staff accounts are targeted quietly off-hours from unfamiliar cities or mobile networks.",
+                action:
+                  "Paranoid sensitivity scales every deviation by 1.3× so operators can mark safe or flag for revocation immediately.",
+              },
+            ].map((item) => (
+              <div
+                key={item.code}
+                className="border border-slate-200 bg-white p-6 sm:p-7 flex flex-col justify-between gap-5 hover:border-[#0b0f17] transition-colors shadow-xs"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3 font-mono text-[10px]">
+                    <span className="text-red-600 font-bold tracking-wider">
+                      {item.code}
+                    </span>
+                    <span className="px-2 py-0.5 border border-slate-200 bg-slate-50 text-slate-700 font-semibold">
+                      {item.signal}
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-bold text-[#0b0f17]">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {item.what}
+                  </p>
                 </div>
-                <h3
-                  className="text-xl font-semibold text-[#f4f3ee]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {item.title}
-                </h3>
-                <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-                  {item.what}
-                </p>
-              </div>
 
-              <div className="pt-4 border-t border-[#f4f3ee]/10 text-xs font-mono text-[#c8ff2e]/90 leading-relaxed">
-                → {item.action}
+                <div className="pt-4 border-t border-slate-200 text-xs font-mono font-semibold text-emerald-800 leading-relaxed">
+                  → {item.action}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ENGINEERING GUARANTEES STRIP */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16">
-        <div className="grid md:grid-cols-3 border border-[#f4f3ee]/12 divide-y md:divide-y-0 md:divide-x divide-[#f4f3ee]/12 bg-[#0b0d10]">
+        <div className="grid md:grid-cols-3 border border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200 bg-white shadow-xs">
           {[
             {
               icon: Cpu,
@@ -1069,16 +1023,11 @@ export function LandingInteractive({
           ].map((item) => (
             <div key={item.title} className="p-7 space-y-3">
               <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-[#c8ff2e] font-bold">{item.metric}</span>
-                <item.icon className="w-4 h-4 text-[#f4f3ee]/45" />
+                <span className="text-emerald-700 font-bold">{item.metric}</span>
+                <item.icon className="w-4 h-4 text-slate-400" />
               </div>
-              <h3
-                className="text-lg font-semibold text-[#f4f3ee]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {item.title}
-              </h3>
-              <p className="text-sm text-[#f4f3ee]/55 leading-relaxed">
+              <h3 className="text-lg font-bold text-[#0b0f17]">{item.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
                 {item.desc}
               </p>
             </div>
@@ -1086,21 +1035,18 @@ export function LandingInteractive({
         </div>
       </section>
 
-      {/* INVERTED HIGH-CONTRAST EDITORIAL CTA */}
-      <section className="bg-[#f4f3ee] text-[#08090a]">
+      {/* INVERTED HIGH-CONTRAST DARK EDITORIAL CTA */}
+      <section className="bg-[#0b0f17] text-white">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 lg:py-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
           <div className="max-w-2xl space-y-4">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#08090a]/60">
+            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
               <span className="w-2 h-2 bg-[#ff4d2e]" />
               READY FOR DEPLOYMENT
             </div>
-            <h2
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] leading-[1.02]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.03]">
               Lock down your domains today.
             </h2>
-            <p className="text-base text-[#08090a]/70 max-w-xl">
+            <p className="text-base text-slate-300 max-w-xl">
               Create your operator account, register your domains, and start
               catching unusual IP addresses and geo-location anomalies right
               now.
@@ -1110,7 +1056,7 @@ export function LandingInteractive({
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href={isAuthenticated ? "/dashboard" : "/signup"}
-              className="inline-flex items-center gap-2.5 bg-[#08090a] text-[#f4f3ee] px-7 py-4 text-xs font-mono font-bold uppercase tracking-[0.15em] hover:bg-[#ff4d2e] hover:text-[#08090a] transition-colors"
+              className="inline-flex items-center gap-2.5 bg-[#c8ff2e] text-[#0b0f17] px-7 py-4 text-xs font-mono font-bold uppercase tracking-[0.15em] hover:bg-white transition-colors"
             >
               {isAuthenticated ? "Open Dashboard" : "Create Free Portal"}
               <ArrowUpRight className="w-4 h-4" />
@@ -1118,7 +1064,7 @@ export function LandingInteractive({
             {!isAuthenticated && (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 border border-[#08090a]/25 px-7 py-4 text-xs font-mono font-bold uppercase tracking-[0.15em] text-[#08090a] hover:bg-[#08090a]/5 transition-colors"
+                className="inline-flex items-center gap-2 border border-slate-600 px-7 py-4 text-xs font-mono font-bold uppercase tracking-[0.15em] text-white hover:border-white transition-colors"
               >
                 Sign In
               </Link>

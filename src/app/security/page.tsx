@@ -22,23 +22,20 @@ export default async function SecurityPage() {
   const isAuthenticated = Boolean(session);
 
   return (
-    <div className="min-h-screen bg-[#08090a] text-[#f4f3ee] selection:bg-[#c8ff2e] selection:text-[#08090a]">
+    <div className="min-h-screen bg-white text-[#0b0f17] selection:bg-emerald-600 selection:text-white">
       <SiteHeader isAuthenticated={isAuthenticated} />
 
-      {/* Hero + Animated Zero-Trust Orbital Shield */}
-      <section className="border-b border-[#f4f3ee]/10 bg-tactical-lines">
+      {/* Hero + High-Contrast Orbital Shield */}
+      <section className="border-b border-slate-200 bg-tactical-lines">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16 lg:py-24 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
               SECURITY // ZERO-TRUST ARCHITECTURE
             </div>
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] leading-[1.03]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#0b0f17]">
               Engineered to protect your domains—and itself.
             </h1>
-            <p className="text-base sm:text-lg text-[#f4f3ee]/65 max-w-2xl leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
               Every operator session, domain API key, and login anomaly event is
               isolated with strict cryptographic controls and immutable triage
               auditing.
@@ -46,14 +43,14 @@ export default async function SecurityPage() {
           </div>
 
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center border border-[#f4f3ee]/12 bg-[#0b0d10]">
-              <div className="absolute inset-5 rounded-full border border-[#c8ff2e]/30 border-dashed animate-orbit-slow" />
-              <div className="absolute inset-12 rounded-full border border-[#f4f3ee]/20 animate-orbit-reverse" />
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center border border-slate-900 bg-[#0b0f17] shadow-xl">
+              <div className="absolute inset-5 rounded-full border border-[#c8ff2e]/35 border-dashed animate-orbit-slow" />
+              <div className="absolute inset-12 rounded-full border border-slate-600 animate-orbit-reverse" />
               <div className="relative z-10 flex flex-col items-center gap-2 font-mono">
                 <div className="w-14 h-14 border border-[#c8ff2e]/50 bg-[#c8ff2e]/10 flex items-center justify-center">
                   <ShieldCheck className="w-7 h-7 text-[#c8ff2e]" />
                 </div>
-                <span className="text-xs font-bold text-[#f4f3ee] mt-1">
+                <span className="text-xs font-bold text-white mt-1">
                   ZERO-TRUST
                 </span>
                 <span className="text-[10px] text-[#c8ff2e]">
@@ -66,19 +63,16 @@ export default async function SecurityPage() {
       </section>
 
       {/* Comparison Ledger */}
-      <section className="border-b border-[#f4f3ee]/10 max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
+      <section className="border-b border-slate-200 max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4 space-y-4">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
               TELEMETRY SPECS
             </div>
-            <h2
-              className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               Why teams replace raw server logs with AccessGuard.
             </h2>
-            <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Standard access logs tell you what happened weeks after a breach.
               AccessGuard scores every authentication event against geo-velocity
               physics as it arrives.
@@ -86,7 +80,7 @@ export default async function SecurityPage() {
             <div className="pt-2">
               <Link
                 href={isAuthenticated ? "/dashboard" : "/signup"}
-                className="inline-flex items-center gap-2 bg-[#c8ff2e] text-[#08090a] px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#d8ff66] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#0b0f17] text-white px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider hover:bg-emerald-700 transition-colors"
               >
                 <Lock className="w-3.5 h-3.5" />
                 {isAuthenticated ? "Open Console" : "Start Securing Domains"}
@@ -95,16 +89,18 @@ export default async function SecurityPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-8 border border-[#f4f3ee]/12 bg-[#0b0d10] overflow-x-auto">
+          <div className="lg:col-span-8 border border-slate-200 bg-white overflow-x-auto shadow-xs">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#f4f3ee]/12 font-mono text-[11px] uppercase tracking-wider text-[#f4f3ee]/50">
+                <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[11px] uppercase tracking-wider text-slate-500">
                   <th className="py-4 px-5">Capability</th>
                   <th className="py-4 px-5">Raw Auth Logs</th>
-                  <th className="py-4 px-5 text-[#c8ff2e]">AccessGuard Portal</th>
+                  <th className="py-4 px-5 text-emerald-700">
+                    AccessGuard Portal
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f4f3ee]/10 text-sm">
+              <tbody className="divide-y divide-slate-200 text-sm">
                 {[
                   [
                     "Unusual IP & Foreign Country Detection",
@@ -127,25 +123,25 @@ export default async function SecurityPage() {
                     "Persistent encrypted audit ledger",
                   ],
                   [
-                    "Live Anomaly Testing",
-                    "Complex staging scripts",
-                    "1-click built-in simulator",
+                    "Domain Ownership Verification",
+                    "None",
+                    "DNS TXT & HTML Meta Tag proofs",
                   ],
-                ].map(([cap, raw, vg]) => (
-                  <tr key={cap} className="hover:bg-[#f4f3ee]/[0.02]">
-                    <td className="py-4 px-5 font-medium text-[#f4f3ee]">
+                ].map(([cap, raw, ag]) => (
+                  <tr key={cap} className="hover:bg-slate-50">
+                    <td className="py-4 px-5 font-bold text-[#0b0f17]">
                       {cap}
                     </td>
-                    <td className="py-4 px-5 text-[#f4f3ee]/45 font-mono text-xs">
+                    <td className="py-4 px-5 text-slate-500 font-mono text-xs">
                       <span className="inline-flex items-center gap-1.5">
-                        <XCircle className="w-3.5 h-3.5 text-[#f4f3ee]/30 shrink-0" />
+                        <XCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         {raw}
                       </span>
                     </td>
-                    <td className="py-4 px-5 text-[#c8ff2e] font-mono text-xs">
+                    <td className="py-4 px-5 text-emerald-700 font-mono font-semibold text-xs">
                       <span className="inline-flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#c8ff2e] shrink-0" />
-                        {vg}
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        {ag}
                       </span>
                     </td>
                   </tr>
@@ -157,21 +153,18 @@ export default async function SecurityPage() {
       </section>
 
       {/* Data Minimization & Privacy Architecture */}
-      <section className="border-b border-[#f4f3ee]/10 bg-[#0b0d10]">
+      <section className="border-b border-slate-200 bg-[#f6f8fa]">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 space-y-10">
           <div className="max-w-2xl space-y-3">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
               PRIVACY &amp; DATA MINIMIZATION
             </div>
-            <h2
-              className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               We inspect login metadata—never user passwords or secrets.
             </h2>
-            <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
-              AccessGuard is intentionally designed to evaluate risk without ever
-              touching sensitive authentication secrets, session tokens, or
+            <p className="text-sm text-slate-600 leading-relaxed">
+              AccessGuard is intentionally designed to evaluate risk without
+              ever touching sensitive authentication secrets, session tokens, or
               private application payloads.
             </p>
           </div>
@@ -196,18 +189,15 @@ export default async function SecurityPage() {
             ].map((card) => (
               <div
                 key={card.title}
-                className="border border-[#f4f3ee]/12 bg-[#08090a] p-6 space-y-3"
+                className="border border-slate-200 bg-white p-6 space-y-3 shadow-xs"
               >
-                <div className="font-mono text-[10px] tracking-[0.18em] text-[#c8ff2e]">
+                <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-emerald-700">
                   {card.tag}
                 </div>
-                <h3
-                  className="text-lg font-semibold text-[#f4f3ee]"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
+                <h3 className="text-lg font-bold text-[#0b0f17]">
                   {card.title}
                 </h3>
-                <p className="text-sm text-[#f4f3ee]/60 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   {card.body}
                 </p>
               </div>
@@ -220,13 +210,10 @@ export default async function SecurityPage() {
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
         <div className="grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e] mb-3">
+            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
               TECHNICAL BRIEFING
             </div>
-            <h2
-              className="text-3xl font-semibold tracking-[-0.03em] text-[#f4f3ee]"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0b0f17]">
               Common questions from security engineers.
             </h2>
           </div>

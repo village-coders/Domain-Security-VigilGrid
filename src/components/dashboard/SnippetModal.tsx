@@ -51,21 +51,18 @@ await fetch("${origin}/api/ingest/login", {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div className="glass-panel w-full max-w-2xl rounded-2xl overflow-hidden border border-slate-700/70">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/80">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+      <div className="w-full max-w-2xl rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
               <Terminal className="w-4 h-4" />
             </div>
             <div>
-              <h2
-                className="text-base font-semibold text-white"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <h2 className="text-base font-bold text-[#0b0f17]">
                 Telemetry Integration — {domain.hostname}
               </h2>
-              <p className="text-xs font-mono text-slate-400">
+              <p className="text-xs font-mono text-slate-500">
                 Stream real login events to AccessGuard&apos;s anomaly engine
               </p>
             </div>
@@ -73,7 +70,7 @@ await fetch("${origin}/api/ingest/login", {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-[#0b0f17] hover:bg-slate-200/70 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -82,15 +79,15 @@ await fetch("${origin}/api/ingest/login", {
         <div className="p-6 space-y-5">
           {/* API Key Box */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-slate-400">
+            <div className="flex items-center justify-between text-xs font-mono font-semibold uppercase tracking-wider text-slate-600">
               <span className="inline-flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-emerald-400" />
+                <KeyRound className="w-3.5 h-3.5 text-emerald-700" />
                 Domain Telemetry API Key
               </span>
               <button
                 type="button"
                 onClick={() => copyText(domain.apiKey, "key")}
-                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 cursor-pointer"
               >
                 {copiedKey ? (
                   <>
@@ -103,29 +100,29 @@ await fetch("${origin}/api/ingest/login", {
                 )}
               </button>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/90 px-4 py-2.5 font-mono text-xs text-emerald-300 break-all">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs text-emerald-800 font-semibold break-all">
               {domain.apiKey}
             </div>
           </div>
 
           {/* DNS Verification Token */}
           <div className="space-y-1.5">
-            <div className="text-xs font-mono uppercase tracking-wider text-slate-400">
-              Optional TXT Verification Record
+            <div className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-600">
+              DNS TXT Verification Record
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-2.5 font-mono text-xs text-slate-300">
-              TXT @ &quot;{domain.verificationToken}&quot;
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs text-slate-700 break-all">
+              TXT _accessguard.{domain.hostname} &quot;{domain.verificationToken}&quot;
             </div>
           </div>
 
-          {/* Code Snippet */}
+          {/* High-Contrast Dark Code Snippet */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-slate-400">
+            <div className="flex items-center justify-between text-xs font-mono font-semibold uppercase tracking-wider text-slate-600">
               <span>Server-Side Login Hook (Node / Next.js)</span>
               <button
                 type="button"
                 onClick={() => copyText(snippet, "snippet")}
-                className="inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 cursor-pointer"
               >
                 {copiedSnippet ? (
                   <>
@@ -138,7 +135,7 @@ await fetch("${origin}/api/ingest/login", {
                 )}
               </button>
             </div>
-            <pre className="rounded-xl border border-slate-800 bg-slate-950/95 p-4 text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">
+            <pre className="rounded-xl border border-slate-900 bg-[#0b0f17] p-4 text-xs font-mono text-slate-100 overflow-x-auto leading-relaxed">
               <code>{snippet}</code>
             </pre>
           </div>
