@@ -362,7 +362,7 @@ export function DashboardClient({
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              {remainingSlots > 0 ? "Add New Domain" : "4 / 4 Limit Reached"}
+              {remainingSlots > 0 ? "Add Admin Console" : "4 / 4 Limit Reached"}
             </button>
           </div>
         </div>
@@ -443,7 +443,7 @@ export function DashboardClient({
               >
                 <Plus className="w-4 h-4" />
                 {remainingSlots > 0
-                  ? `Add Domain (${quota.used}/${quota.limit})`
+                  ? `Add Admin Console (${quota.used}/${quota.limit})`
                   : "Quota Full (4/4)"}
               </button>
             </div>
@@ -752,7 +752,8 @@ export function DashboardClient({
                       <Plus className="w-5 h-5" />
                     </div>
                     <div className="mt-3 text-sm font-bold text-[#0b0f17]">
-                      Add Domain — Slot {quota.used + idx + 1} of {quota.limit}
+                      Add Admin Console — Slot {quota.used + idx + 1} of{" "}
+                      {quota.limit}
                     </div>
                     <p className="mt-1 text-xs text-slate-500 max-w-xs">
                       Register a hostname to protect against unusual IP

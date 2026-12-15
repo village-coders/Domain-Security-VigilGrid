@@ -107,7 +107,7 @@ export function AddDomainModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-[#0b0f17]">
-                Register Secured Domain
+                Add Admin Console
               </h2>
               <p className="text-xs font-mono text-slate-500">
                 Slot {Math.min(quota.used + 1, quota.limit)} of {quota.limit}{" "}
@@ -252,7 +252,7 @@ export function AddDomainModal({
               ) : (
                 <>
                   <Plus className="w-4 h-4" />
-                  Add Domain
+                  Add Admin Console
                 </>
               )}
             </button>
