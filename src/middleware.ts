@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  verifyAdminToken,
+} from "@/lib/admin-auth";
 
 function isApiSubdomain(hostHeader: string | null): boolean {
   if (!hostHeader) return false;
@@ -39,6 +43,24 @@ export async function middleware(request: NextRequest) {
       },
       { status: 404 }
     );
+  }
+
+  // Standalone Admin Portal Authentication (/admin and /admin/login)
+  if (pathname.startsWith("/admin")) {
+    const adminToken = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value;
+    const adminSession = adminToken ? await verifyAdminToken(adminToken) : null;
+
+    if (pathname === "/admin/login") {
+      if (adminSession) {
+        return NextResponse.redirect(new URL("/admin", request.url));
+      }
+      return NextResponse.next();
+    }
+
+    if (!adminSession) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return NextResponse.next();
   }
 
   // Standard App & Dashboard Authentication Protection

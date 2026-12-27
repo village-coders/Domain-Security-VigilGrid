@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { getSession } from "@/lib/auth";
+import { connectToDatabase } from "@/lib/mongodb";
+import { User } from "@/models/User";
+
+export const runtime = "nodejs";
+
+export async function POST(request: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const currentPassword =
+      typeof body.currentPassword === "string" ? body.currentPassword : "";
+    const newPassword =
+      typeof body.newPassword === "string" ? body.newPassword : "";
+
+    if (!currentPassword || newPassword.length < 8) {
+      return NextResponse.json(
+        {
+          error:
+            "Current password is required and new password must be at least 8 characters.",
+        },
+        { status: 400 }
+      );
+    }
+
+    await connectToDatabase();
+    const user = await User.findById(session.userId);
+    if (!user) {
+      return NextResponse.json({ error: "Account not found." }, { status: 404 });
+    }
+
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) {
+      return NextResponse.json(
+        { error: "Current password is incorrect." },
+        { status: 401 }
+      );
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 12);
+    await user.save();
+
+    return NextResponse.json({
+      success: true,
+      message: "Password updated successfully.",
+    });
+  } catch (error) {
+    console.error("POST /api/account/password error:", error);
+    return NextResponse.json(
+      { error: "Failed to update password." },
+      { status: 500 }
+    );
+  }
+}

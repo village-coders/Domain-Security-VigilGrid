@@ -23,7 +23,7 @@ export function ImpersonationBanner({
         method: "POST",
       });
       if (res.ok) {
-        window.location.assign("/dashboard/admin");
+        window.location.assign("/admin");
         return;
       }
     } finally {

@@ -12,7 +12,7 @@ export interface IDomain extends Document {
   environment: DomainEnvironment;
   sensitivity: DomainSensitivity;
   status: DomainStatus;
-  apiKey: string;
+  apiKey?: string;
   verificationToken: string;
   verified: boolean;
   verificationMethod?: VerificationMethod | null;
@@ -60,8 +60,9 @@ const DomainSchema = new Schema<IDomain>(
     },
     apiKey: {
       type: String,
-      required: true,
+      required: false,
       unique: true,
+      sparse: true,
       index: true,
     },
     verificationToken: {

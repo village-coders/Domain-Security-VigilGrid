@@ -46,7 +46,7 @@ export function AddDomainModal({
   const [label, setLabel] = useState("");
   const [environment, setEnvironment] = useState<
     "production" | "staging" | "admin" | "internal"
-  >("production");
+  >("admin");
   const [sensitivity, setSensitivity] = useState<
     "balanced" | "strict" | "paranoid"
   >("strict");
@@ -78,7 +78,7 @@ export function AddDomainModal({
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Unable to add domain.");
+        setError(data.error || "Unable to add admin console.");
         setLoading(false);
         return;
       }
@@ -86,12 +86,12 @@ export function AddDomainModal({
       onCreated(data.domain, data.quota);
       setHostname("");
       setLabel("");
-      setEnvironment("production");
+      setEnvironment("admin");
       setSensitivity("strict");
       setLoading(false);
       onClose();
     } catch {
-      setError("Network error while adding domain.");
+      setError("Network error while adding admin console.");
       setLoading(false);
     }
   }
@@ -137,7 +137,7 @@ export function AddDomainModal({
               htmlFor="domain-hostname"
               className="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-600"
             >
-              Domain Hostname *
+              Admin Console URL / Hostname *
             </label>
             <input
               id="domain-hostname"
@@ -145,7 +145,7 @@ export function AddDomainModal({
               required
               value={hostname}
               onChange={(e) => setHostname(e.target.value)}
-              placeholder="e.g. app.yourcompany.com"
+              placeholder="e.g. admin.yourcompany.com"
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
             <p className="text-[11px] text-slate-500">
@@ -160,14 +160,14 @@ export function AddDomainModal({
                 htmlFor="domain-label"
                 className="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-600"
               >
-                Display Label
+                Admin Console Label
               </label>
               <input
                 id="domain-label"
                 type="text"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                placeholder="Customer Portal"
+                placeholder="Primary Admin Console"
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
             </div>

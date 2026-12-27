@@ -3,13 +3,16 @@ import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { AdminNotification } from "@/models/AdminNotification";
-import { attachSessionCookie, signSessionToken } from "@/lib/auth";
+import { cleanIpAddress, lookupIpGeolocation } from "@/lib/ip-geo";
+import { generateSixDigitCode, hashVerificationCode } from "@/lib/totp";
+import { sendVerificationCodeEmail } from "@/lib/email";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const name = typeof body.name === "string" ? body.name.trim() : "";
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const organization =
       typeof body.organization === "string" ? body.organization.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
@@ -47,10 +50,21 @@ export async function POST(request: NextRequest) {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    const rawIp =
+      request.headers.get("x-vercel-forwarded-for") ||
+      request.headers.get("x-forwarded-for") ||
       request.headers.get("x-real-ip") ||
       "127.0.0.1";
+    const ip = cleanIpAddress(rawIp) || "127.0.0.1";
+    const geo = await lookupIpGeolocation(ip);
+    const location =
+      geo.countryCode && geo.countryCode !== "XX" && geo.countryCode !== "LO"
+        ? `${geo.city}, ${geo.country} (${geo.countryCode})`
+        : `${geo.city}, ${geo.country}`;
+
+    const code = generateSixDigitCode();
+    const codeHash = hashVerificationCode(code);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
     const now = new Date();
     const user = await User.create({
@@ -58,7 +72,13 @@ export async function POST(request: NextRequest) {
       email,
       organization,
       passwordHash,
+      emailVerified: false,
+      verificationCodeHash: codeHash,
+      verificationCodeExpiresAt: expiresAt,
+      twoFactorEnabled: false,
+      loginEmailAlerts: true,
       lastLoginIp: ip,
+      lastLoginLocation: location,
       lastLoginAt: now,
       lastActiveAt: now,
     });
@@ -69,35 +89,33 @@ export async function POST(request: NextRequest) {
       userName: user.name,
       userEmail: user.email,
       ipAddress: ip,
+      location,
       userAgent: (request.headers.get("user-agent") || "").slice(0, 120),
       read: false,
     }).catch(() => {});
 
-    const token = await signSessionToken({
-      userId: user._id.toString(),
-      email: user.email,
+    const mail = await sendVerificationCodeEmail({
+      to: user.email,
       name: user.name,
-      organization: user.organization,
+      code,
     });
 
-    const response = NextResponse.json(
+    return NextResponse.json(
       {
-        user: {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          organization: user.organization,
-        },
+        requiresVerification: true,
+        email: user.email,
+        message: `We sent a 6-digit verification code to ${user.email}. Verify your account before signing in.`,
+        devCode:
+          !mail.delivered && process.env.NODE_ENV !== "production"
+            ? code
+            : undefined,
       },
       { status: 201 }
     );
-
-    attachSessionCookie(response, token);
-    return response;
   } catch (error) {
     console.error("Signup error:", error);
     return NextResponse.json(
-      { error: "Unable to create account right now. Please check database connectivity." },
+      { error: "Unable to create account right now." },
       { status: 500 }
     );
   }

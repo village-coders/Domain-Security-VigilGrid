@@ -6,6 +6,7 @@ export interface IAdminNotification extends Document {
   userName: string;
   userEmail: string;
   ipAddress: string;
+  location: string;
   userAgent: string;
   read: boolean;
   createdAt: Date;
@@ -33,6 +34,10 @@ const AdminNotificationSchema = new Schema<IAdminNotification>(
       required: true,
     },
     ipAddress: {
+      type: String,
+      default: "",
+    },
+    location: {
       type: String,
       default: "",
     },

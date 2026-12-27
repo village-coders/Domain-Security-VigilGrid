@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { isAdminUser } from "@/lib/admin";
+import { getAdminSession } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { AdminNotification } from "@/models/AdminNotification";
 import { User } from "@/models/User";
@@ -12,14 +11,9 @@ const ONLINE_WINDOW_MS = 2 * 60 * 1000; // 2 minutes
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session) {
+    const adminSession = await getAdminSession();
+    if (!adminSession) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const admin = await isAdminUser(session.userId, session.email);
-    if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     await connectToDatabase();
@@ -45,6 +39,7 @@ export async function GET() {
         userName: n.userName,
         userEmail: n.userEmail,
         ipAddress: n.ipAddress,
+        location: n.location || "",
         userAgent: n.userAgent,
         read: n.read,
         createdAt: new Date(n.createdAt).toISOString(),
@@ -61,14 +56,9 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session) {
+    const adminSession = await getAdminSession();
+    if (!adminSession) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const admin = await isAdminUser(session.userId, session.email);
-    if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json().catch(() => ({}));

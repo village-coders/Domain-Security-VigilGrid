@@ -106,7 +106,7 @@ export function PricingSection({
             const plan = bundle[cycle];
             const isHighlighted = Boolean(bundle.highlighted);
             const ctaHref = isAuthenticated
-              ? `/dashboard/payment-methods?plan=${tierKey}&cycle=${cycle}`
+              ? `/dashboard/api-keys?plan=${tierKey}&cycle=${cycle}&checkout=1`
               : `/signup?plan=${tierKey}&cycle=${cycle}`;
 
             return (

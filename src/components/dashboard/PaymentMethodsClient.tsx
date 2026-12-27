@@ -17,23 +17,14 @@ import {
   Plus,
   Menu,
   X,
-  Loader2,
   ShieldCheck,
   Calendar,
-  AlertCircle,
-  ArrowRight,
   Settings,
   KeyRound,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ParticleField } from "@/components/ParticleField";
 import { PayPalCardForm } from "@/components/dashboard/PayPalCardForm";
-import {
-  PLAN_TIER_ORDER,
-  type BillingCycleKey,
-  type PlanTierKey,
-  type TierPlanBundle,
-} from "@/lib/billing-plans";
 import type {
   PaymentMethodItem,
   QuotaInfo,
@@ -46,9 +37,6 @@ interface PaymentMethodsClientProps {
   quota: QuotaInfo;
   initialPaymentMethods: PaymentMethodItem[];
   initialSubscription: SubscriptionInfo | null;
-  initialTiers: Record<PlanTierKey, TierPlanBundle>;
-  initialSelectedTier?: PlanTierKey;
-  initialSelectedCycle?: BillingCycleKey;
   isAdmin?: boolean;
 }
 
@@ -57,9 +45,6 @@ export function PaymentMethodsClient({
   quota,
   initialPaymentMethods,
   initialSubscription,
-  initialTiers,
-  initialSelectedTier = "pro",
-  initialSelectedCycle = "monthly",
   isAdmin = false,
 }: PaymentMethodsClientProps) {
   const router = useRouter();
@@ -72,23 +57,12 @@ export function PaymentMethodsClient({
     initialSubscription
   );
 
-  const [selectedTier, setSelectedTier] =
-    useState<PlanTierKey>(initialSelectedTier);
-  const [selectedCycle, setSelectedCycle] =
-    useState<BillingCycleKey>(initialSelectedCycle);
   const [addCardModalOpen, setAddCardModalOpen] = useState(false);
-  const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
-  const [chargingSavedId, setChargingSavedId] = useState<string | null>(null);
   const [busyCardId, setBusyCardId] = useState<string | null>(null);
   const [togglingRenew, setTogglingRenew] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const selectedBundle = initialTiers[selectedTier];
-  const plan = selectedBundle[selectedCycle];
   const hasActiveSub = Boolean(subscription?.isActive);
-  const defaultCard =
-    paymentMethods.find((c) => c.isDefault) || paymentMethods[0] || null;
 
   function showToast(msg: string) {
     setToast(msg);
@@ -101,37 +75,6 @@ export function PaymentMethodsClient({
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
-  }
-
-  async function handlePayWithSavedCard(card: PaymentMethodItem) {
-    setError(null);
-    setChargingSavedId(card.id);
-    try {
-      const res = await fetch("/api/subscriptions/capture", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          paymentMethodId: card.id,
-          planTier: selectedTier,
-          billingCycle: selectedCycle,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Unable to process card payment.");
-        return;
-      }
-      setSubscription(data.subscription);
-      setSubscribeModalOpen(false);
-      showToast(
-        `${data.subscription.planName} activated! You can now add domains.`
-      );
-      router.refresh();
-    } catch {
-      setError("Network error while processing payment.");
-    } finally {
-      setChargingSavedId(null);
-    }
   }
 
   async function handleSetDefault(card: PaymentMethodItem) {
@@ -238,19 +181,19 @@ export function PaymentMethodsClient({
               </span>
             </Link>
             <Link
-              href="/dashboard"
+              href="/dashboard/consoles"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
                 <Globe className="w-4 h-4 text-slate-500" />
-                Secured Domains
+                Admin Consoles
               </span>
               <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
                 {quota.used}/{quota.limit}
               </span>
             </Link>
             <Link
-              href="/dashboard"
+              href="/dashboard/anomalies"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
@@ -286,7 +229,18 @@ export function PaymentMethodsClient({
               </span>
             </Link>
             <Link
+              href="/dashboard/settings"
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Settings className="w-4 h-4 text-slate-500" />
+                Account Settings
+              </span>
+            </Link>
+            <Link
               href="/docs"
+              target="_blank"
+              rel="noopener noreferrer"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
@@ -294,17 +248,6 @@ export function PaymentMethodsClient({
                 Documentation
               </span>
             </Link>
-            {isAdmin && (
-              <Link
-                href="/dashboard/admin"
-                className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
-              >
-                <span className="inline-flex items-center gap-3">
-                  <Settings className="w-4 h-4 text-emerald-700" />
-                  Admin Panel
-                </span>
-              </Link>
-            )}
           </nav>
         </div>
 
@@ -356,18 +299,14 @@ export function PaymentMethodsClient({
                 <h1 className="text-base sm:text-lg font-bold text-[#0b0f17] tracking-tight">
                   Payment Methods
                 </h1>
-                <span className="hidden sm:block h-4 w-px bg-slate-300" />
-                <span
-                  className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-mono font-bold ${
-                    hasActiveSub
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                      : "border-amber-200 bg-amber-50 text-amber-800"
-                  }`}
-                >
-                  {hasActiveSub
-                    ? `ACTIVE · ${subscription?.billingCycle.toUpperCase()}`
-                    : "SUBSCRIPTION REQUIRED"}
-                </span>
+                {hasActiveSub && subscription && (
+                  <>
+                    <span className="hidden sm:block h-4 w-px bg-slate-300" />
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-800">
+                      ACTIVE · {subscription.billingCycle.toUpperCase()}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -383,14 +322,7 @@ export function PaymentMethodsClient({
         </header>
 
         <main className="flex-1 p-5 lg:p-8 max-w-5xl w-full mx-auto space-y-8">
-          {error && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* 1. Saved Payment Methods List (Primary Card) */}
+          {/* Saved Payment Methods List */}
           <section className="glass-panel rounded-2xl p-6 sm:p-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
@@ -398,8 +330,8 @@ export function PaymentMethodsClient({
                   Saved Cards
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  Manage credit and debit cards used for subscriptions and
-                  automatic renewals.
+                  Manage credit and debit cards saved to your account for
+                  billing and automatic renewals.
                 </p>
               </div>
               <button
@@ -422,8 +354,8 @@ export function PaymentMethodsClient({
                     No payment methods added yet
                   </div>
                   <p className="text-xs text-slate-600 max-w-md mx-auto">
-                    Add a credit or debit card to your account now, or subscribe
-                    to a plan below to save your card automatically.
+                    Add a credit or debit card to your account for faster
+                    checkout and automatic billing renewals.
                   </p>
                 </div>
                 <button
@@ -494,7 +426,7 @@ export function PaymentMethodsClient({
             )}
           </section>
 
-          {/* 2. Subscription Plan Section */}
+          {/* Active Subscription Summary (only shown if already subscribed) */}
           {hasActiveSub && subscription && (
             <section className="glass-panel rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="space-y-1.5">
@@ -557,235 +489,10 @@ export function PaymentMethodsClient({
               </div>
             </section>
           )}
-
-          {/* 3. Choose / Upgrade Subscription Plan (3 Tiers + Monthly/Yearly) */}
-          <section className="glass-panel rounded-2xl p-6 sm:p-7 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-1">
-                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700">
-                  {hasActiveSub ? "SWITCH OR UPGRADE PLAN" : "ACTIVATE WORKSPACE"}
-                </div>
-                <h2 className="text-lg font-bold text-[#0b0f17]">
-                  {hasActiveSub
-                    ? "Compare all three plans"
-                    : "Choose a subscription plan to unlock domain protection"}
-                </h2>
-                <p className="text-xs text-slate-600">
-                  Your card is automatically saved for seamless next-cycle
-                  renewal. Cancel or pause auto-renew anytime.
-                </p>
-              </div>
-
-              <div className="inline-flex items-center rounded-xl border border-slate-300 bg-slate-100 p-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCycle("monthly")}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
-                    selectedCycle === "monthly"
-                      ? "bg-[#0b0f17] text-white"
-                      : "text-slate-600 hover:text-[#0b0f17]"
-                  }`}
-                >
-                  Monthly
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCycle("yearly")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
-                    selectedCycle === "yearly"
-                      ? "bg-[#0b0f17] text-white"
-                      : "text-slate-600 hover:text-[#0b0f17]"
-                  }`}
-                >
-                  Yearly
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded ${
-                      selectedCycle === "yearly"
-                        ? "bg-[#c8ff2e] text-[#0b0f17]"
-                        : "bg-emerald-100 text-emerald-800"
-                    }`}
-                  >
-                    SAVE
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-4">
-              {PLAN_TIER_ORDER.map((tierKey) => {
-                const bundle = initialTiers[tierKey];
-                const p = bundle[selectedCycle];
-                const active = selectedTier === tierKey;
-                const isCurrent =
-                  hasActiveSub &&
-                  subscription?.planTier === tierKey &&
-                  subscription?.billingCycle === selectedCycle;
-
-                return (
-                  <button
-                    key={tierKey}
-                    type="button"
-                    onClick={() => setSelectedTier(tierKey)}
-                    className={`text-left rounded-xl border p-5 flex flex-col justify-between transition-all cursor-pointer ${
-                      active
-                        ? "border-[#0b0f17] bg-[#0b0f17] text-white shadow-md"
-                        : "border-slate-200 bg-slate-50 text-[#0b0f17] hover:border-slate-400"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`text-xs font-mono font-bold uppercase ${
-                            active ? "text-[#c8ff2e]" : "text-emerald-700"
-                          }`}
-                        >
-                          {bundle.name}
-                        </span>
-                        {isCurrent ? (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">
-                            CURRENT
-                          </span>
-                        ) : bundle.badge ? (
-                          <span
-                            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                              active
-                                ? "bg-white/15 text-white"
-                                : "bg-slate-200 text-slate-700"
-                            }`}
-                          >
-                            {bundle.badge}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-3 flex items-baseline gap-1.5 flex-wrap">
-                        <span className="text-3xl font-bold font-mono">
-                          ${p.amount}
-                        </span>
-                        <span
-                          className={`text-xs font-mono ${
-                            active ? "text-slate-300" : "text-slate-500"
-                          }`}
-                        >
-                          / {selectedCycle === "yearly" ? "year" : "month"}
-                        </span>
-                        {selectedCycle === "yearly" && p.originalAmount && (
-                          <span className="text-xs font-mono line-through text-slate-400 ml-1">
-                            ${p.originalAmount}
-                          </span>
-                        )}
-                      </div>
-
-                      {selectedCycle === "yearly" && p.savingsBadge && (
-                        <div className="mt-2">
-                          <span
-                            className={`inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                              active
-                                ? "bg-[#c8ff2e] text-[#0b0f17]"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {p.savingsBadge}
-                          </span>
-                        </div>
-                      )}
-
-                      <p
-                        className={`mt-2.5 text-xs leading-snug ${
-                          active ? "text-slate-300" : "text-slate-600"
-                        }`}
-                      >
-                        {bundle.tagline}
-                      </p>
-                    </div>
-
-                    <ul className="mt-4 pt-3 border-t border-current/10 space-y-1.5 text-[11px]">
-                      {bundle.features.slice(0, 3).map((f) => (
-                        <li
-                          key={f}
-                          className={`flex items-start gap-1.5 ${
-                            active ? "text-slate-200" : "text-slate-600"
-                          }`}
-                        >
-                          <CheckCircle2
-                            className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                              active ? "text-[#c8ff2e]" : "text-emerald-700"
-                            }`}
-                          />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200">
-              <div className="text-xs text-slate-600">
-                {defaultCard ? (
-                  <span>
-                    Selected:{" "}
-                    <strong className="text-[#0b0f17]">{plan.name}</strong> ·
-                    Ready to charge{" "}
-                    <strong className="font-mono text-[#0b0f17]">
-                      {defaultCard.brand} •••• {defaultCard.last4}
-                    </strong>
-                  </span>
-                ) : (
-                  <span>
-                    Selected:{" "}
-                    <strong className="text-[#0b0f17]">{plan.name}</strong> ·
-                    Enter your card details on the next step.
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                {defaultCard ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={chargingSavedId === defaultCard.id}
-                      onClick={() => handlePayWithSavedCard(defaultCard)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
-                    >
-                      {chargingSavedId === defaultCard.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <>
-                          Pay ${plan.amount} &amp;{" "}
-                          {hasActiveSub ? "Switch Plan" : "Subscribe"}
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSubscribeModalOpen(true)}
-                      className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0b0f17] hover:border-[#0b0f17] cursor-pointer"
-                    >
-                      Use Different Card
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setSubscribeModalOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 transition-colors cursor-pointer"
-                  >
-                    Subscribe to {selectedBundle.name} — ${plan.amount}/
-                    {selectedCycle === "yearly" ? "yr" : "mo"}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </section>
         </main>
       </div>
 
-      {/* Modal 1: Add Card Standalone (No Subscription Required) */}
+      {/* Add Card Standalone Modal */}
       {addCardModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl">
@@ -825,62 +532,6 @@ export function PaymentMethodsClient({
                   }
                   setAddCardModalOpen(false);
                   showToast("Card securely added to your Payment Methods.");
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal 2: Subscribe & Pay with Card (Auto-Saves Card) */}
-      {subscribeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#0b0f17] flex items-center justify-center text-[#c8ff2e]">
-                  <CreditCard className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-[#0b0f17]">
-                    Complete Subscription
-                  </h2>
-                  <p className="text-xs font-mono text-slate-500">
-                    {plan.name} · ${plan.amount}/
-                    {selectedCycle === "yearly" ? "year" : "month"}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSubscribeModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-[#0b0f17] hover:bg-slate-200/70 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6">
-              <PayPalCardForm
-                mode="subscribe"
-                planTier={selectedTier}
-                billingCycle={selectedCycle}
-                submitLabel={`Pay $${plan.amount} & Activate ${selectedBundle.name}`}
-                onSuccess={({ subscription: sub, paymentMethod: pm }) => {
-                  if (sub) setSubscription(sub);
-                  if (pm) {
-                    setPaymentMethods((prev) => [
-                      pm,
-                      ...prev
-                        .filter((m) => m.id !== pm.id)
-                        .map((m) => ({ ...m, isDefault: false })),
-                    ]);
-                  }
-                  setSubscribeModalOpen(false);
-                  showToast(
-                    "Payment successful! Card saved and domain access unlocked."
-                  );
-                  router.refresh();
                 }}
               />
             </div>

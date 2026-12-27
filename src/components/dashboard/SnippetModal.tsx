@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   X,
   Copy,
@@ -9,28 +10,36 @@ import {
   KeyRound,
   RefreshCw,
   Loader2,
+  Lock,
+  CreditCard,
 } from "lucide-react";
 import type { DomainItem } from "@/types/dashboard";
 import { getPublicIngestEndpoint } from "@/lib/api-url";
 
 interface SnippetModalProps {
   domain: DomainItem | null;
+  hasActiveSubscription?: boolean;
   onClose: () => void;
+  onRequireSubscription?: (domain: DomainItem) => void;
   onKeyRotated?: (updated: DomainItem) => void;
 }
 
 export function SnippetModal({
   domain,
+  hasActiveSubscription = true,
   onClose,
+  onRequireSubscription,
   onKeyRotated,
 }: SnippetModalProps) {
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [rotating, setRotating] = useState(false);
   const [confirmRotate, setConfirmRotate] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!domain) return null;
 
+  const hasApiKey = Boolean(domain.apiKey);
   const ingestUrl = getPublicIngestEndpoint();
 
   const snippet = `// Send login telemetry from ${domain.hostname} on every authentication
@@ -39,7 +48,7 @@ await fetch("${ingestUrl}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": "${domain.apiKey}"
+    "x-api-key": "${domain.apiKey || "YOUR_GENERATED_API_KEY"}"
   },
   body: JSON.stringify({
     accountEmail: user.email,
@@ -63,20 +72,23 @@ await fetch("${ingestUrl}", {
     }
   }
 
-  async function handleRotateKey() {
+  async function handleGenerateOrRotateKey() {
     if (!domain) return;
+    setError(null);
     setRotating(true);
     try {
       const res = await fetch(`/api/domains/${domain.id}/rotate-key`, {
         method: "POST",
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.domain && onKeyRotated) {
-          onKeyRotated(data.domain);
-        }
-        setConfirmRotate(false);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to generate API key.");
+        return;
       }
+      if (data.domain && onKeyRotated) {
+        onKeyRotated(data.domain);
+      }
+      setConfirmRotate(false);
     } finally {
       setRotating(false);
     }
@@ -92,7 +104,7 @@ await fetch("${ingestUrl}", {
             </div>
             <div>
               <h2 className="text-base font-bold text-[#0b0f17]">
-                Telemetry Integration — {domain.hostname}
+                Admin Console Integration — {domain.hostname}
               </h2>
               <p className="text-xs font-mono text-slate-500">
                 Stream real login events to AccessGuard&apos;s anomaly engine
@@ -109,66 +121,108 @@ await fetch("${ingestUrl}", {
         </div>
 
         <div className="p-6 space-y-5">
-          {/* API Key Box + Generate New Key */}
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+              {error}
+            </div>
+          )}
+
+          {/* API Key Box */}
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-slate-600">
               <span className="inline-flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-emerald-700" />
-                Domain Telemetry API Key
+                Admin Console API Key
               </span>
-              <div className="flex items-center gap-3">
-                {confirmRotate ? (
-                  <div className="inline-flex items-center gap-1.5">
+
+              {hasApiKey && (
+                <div className="flex items-center gap-3">
+                  {confirmRotate ? (
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={rotating}
+                        onClick={handleGenerateOrRotateKey}
+                        className="rounded-md bg-red-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                      >
+                        {rotating ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          "Confirm New Key"
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRotate(false)}
+                        className="rounded-md bg-slate-200 px-2 py-1 text-[10px] text-slate-700 hover:bg-slate-300 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
-                      disabled={rotating}
-                      onClick={handleRotateKey}
-                      className="rounded-md bg-red-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                      onClick={() => setConfirmRotate(true)}
+                      className="inline-flex items-center gap-1 text-amber-700 hover:text-amber-900 cursor-pointer"
                     >
-                      {rotating ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                      ) : (
-                        "Confirm New Key"
-                      )}
+                      <RefreshCw className="w-3.5 h-3.5" /> Generate New Key
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmRotate(false)}
-                      className="rounded-md bg-slate-200 px-2 py-1 text-[10px] text-slate-700 hover:bg-slate-300 cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ) : (
+                  )}
+
                   <button
                     type="button"
-                    onClick={() => setConfirmRotate(true)}
-                    className="inline-flex items-center gap-1 text-amber-700 hover:text-amber-900 cursor-pointer"
+                    onClick={() => copyText(domain.apiKey, "key")}
+                    className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 cursor-pointer"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" /> Generate New Key
+                    {copiedKey ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Copy Key
+                      </>
+                    )}
                   </button>
-                )}
+                </div>
+              )}
+            </div>
 
+            {hasApiKey ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs text-emerald-800 font-semibold break-all">
+                {domain.apiKey}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-600">
+                  No API key generated for{" "}
+                  <strong className="font-mono text-[#0b0f17]">
+                    {domain.hostname}
+                  </strong>{" "}
+                  yet.
+                </span>
                 <button
                   type="button"
-                  onClick={() => copyText(domain.apiKey, "key")}
-                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                  disabled={rotating}
+                  onClick={() => {
+                    if (!hasActiveSubscription && onRequireSubscription) {
+                      onRequireSubscription(domain);
+                      return;
+                    }
+                    handleGenerateOrRotateKey();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b0f17] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer shrink-0"
                 >
-                  {copiedKey ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" /> Copied
-                    </>
+                  {rotating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" /> Copy Key
-                    </>
+                    <KeyRound className="w-3.5 h-3.5 text-[#c8ff2e]" />
                   )}
+                  Generate API Key
                 </button>
               </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs text-emerald-800 font-semibold break-all">
-              {domain.apiKey}
-            </div>
+            )}
+
             {confirmRotate && (
               <p className="text-[11px] text-amber-700">
                 Generating a new key immediately invalidates the old key. Update

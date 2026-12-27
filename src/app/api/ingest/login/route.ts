@@ -25,8 +25,8 @@ export async function OPTIONS() {
 export async function POST(request: NextRequest) {
   try {
     const apiKey = request.headers.get("x-api-key")?.trim();
-    if (!apiKey) {
-      return jsonWithCors({ error: "Missing x-api-key header." }, 401);
+    if (!apiKey || !apiKey.startsWith("ag_live_")) {
+      return jsonWithCors({ error: "Missing or invalid x-api-key header." }, 401);
     }
 
     await connectToDatabase();

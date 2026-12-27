@@ -265,19 +265,19 @@ export function InvoicesClient({
               </span>
             </Link>
             <Link
-              href="/dashboard"
+              href="/dashboard/consoles"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
                 <Globe className="w-4 h-4 text-slate-500" />
-                Secured Domains
+                Admin Consoles
               </span>
               <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
                 {quota.used}/{quota.limit}
               </span>
             </Link>
             <Link
-              href="/dashboard"
+              href="/dashboard/anomalies"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
@@ -313,7 +313,18 @@ export function InvoicesClient({
               </span>
             </div>
             <Link
+              href="/dashboard/settings"
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Settings className="w-4 h-4 text-slate-500" />
+                Account Settings
+              </span>
+            </Link>
+            <Link
               href="/docs"
+              target="_blank"
+              rel="noopener noreferrer"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
@@ -321,17 +332,6 @@ export function InvoicesClient({
                 Documentation
               </span>
             </Link>
-            {isAdmin && (
-              <Link
-                href="/dashboard/admin"
-                className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
-              >
-                <span className="inline-flex items-center gap-3">
-                  <Settings className="w-4 h-4 text-emerald-700" />
-                  Admin Panel
-                </span>
-              </Link>
-            )}
           </nav>
 
           {/* Payment Method Summary Card */}

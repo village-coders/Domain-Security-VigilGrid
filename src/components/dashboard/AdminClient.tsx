@@ -414,7 +414,7 @@ export function AdminClient({
             >
               <span className="inline-flex items-center gap-3">
                 <Globe className="w-4 h-4 text-slate-500" />
-                Secured Domains
+                Admin Consoles
               </span>
               <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
                 {quota.used}/{quota.limit}
@@ -458,6 +458,8 @@ export function AdminClient({
             </Link>
             <Link
               href="/docs"
+              target="_blank"
+              rel="noopener noreferrer"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
             >
               <span className="inline-flex items-center gap-3">
@@ -643,7 +645,7 @@ export function AdminClient({
 
             <div className="glass-panel rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-500">
-                <span>DOMAINS</span>
+                <span>ADMIN CONSOLES</span>
                 <Globe className="w-4 h-4 text-amber-600" />
               </div>
               <div className="mt-3 text-3xl font-bold font-mono text-[#0b0f17]">
@@ -707,7 +709,7 @@ export function AdminClient({
                     <tr className="border-b border-slate-200 bg-slate-50 font-mono text-[11px] uppercase tracking-wider text-slate-500">
                       <th className="py-3.5 px-5">User</th>
                       <th className="py-3.5 px-5">Status</th>
-                      <th className="py-3.5 px-5">Domains</th>
+                      <th className="py-3.5 px-5">Admin Consoles</th>
                       <th className="py-3.5 px-5">Subscription</th>
                       <th className="py-3.5 px-5">Last Seen</th>
                       <th className="py-3.5 px-5 text-right">Actions</th>

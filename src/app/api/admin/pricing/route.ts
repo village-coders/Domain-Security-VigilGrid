@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { isAdminUser } from "@/lib/admin";
+import { getAdminSession } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BillingSettings } from "@/models/BillingSettings";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
@@ -15,14 +14,9 @@ export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session) {
+    const adminSession = await getAdminSession();
+    if (!adminSession) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const admin = await isAdminUser(session.userId, session.email);
-    if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const settings = await getLiveBillingSettings();
@@ -38,14 +32,9 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session) {
+    const adminSession = await getAdminSession();
+    if (!adminSession) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const admin = await isAdminUser(session.userId, session.email);
-    if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();
@@ -127,7 +116,7 @@ export async function PATCH(request: NextRequest) {
           yearlyPrice: nextPricing.pro.yearlyPrice,
           tiers: nextPricing,
           currency: "USD",
-          updatedBy: session.email,
+          updatedBy: adminSession.email,
         },
       },
       { upsert: true, new: true }

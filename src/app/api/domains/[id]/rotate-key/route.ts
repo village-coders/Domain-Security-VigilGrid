@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { getSession } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Domain } from "@/models/Domain";
+import { Subscription } from "@/models/Subscription";
 import { generateDomainApiKey } from "@/lib/domain-utils";
 
 export const runtime = "nodejs";
@@ -20,12 +21,30 @@ export async function POST(
     const { id } = await context.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
-        { error: "Invalid domain ID." },
+        { error: "Invalid admin console ID." },
         { status: 400 }
       );
     }
 
     await connectToDatabase();
+
+    // Subscription is required to generate or rotate an API key
+    const activeSubscription = await Subscription.findOne({
+      userId: session.userId,
+      status: "active",
+      currentPeriodEnd: { $gt: new Date() },
+    }).lean();
+
+    if (!activeSubscription) {
+      return NextResponse.json(
+        {
+          error:
+            "An active subscription is required to generate an API key. Visit Payment Methods to subscribe.",
+          code: "SUBSCRIPTION_REQUIRED",
+        },
+        { status: 402 }
+      );
+    }
 
     const newApiKey = generateDomainApiKey();
 
@@ -36,7 +55,10 @@ export async function POST(
     ).lean();
 
     if (!updated) {
-      return NextResponse.json({ error: "Domain not found." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Admin console not found." },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({
@@ -47,7 +69,7 @@ export async function POST(
         environment: updated.environment,
         sensitivity: updated.sensitivity,
         status: updated.status,
-        apiKey: updated.apiKey,
+        apiKey: updated.apiKey || "",
         verificationToken: updated.verificationToken,
         verified: Boolean(updated.verified),
         verificationMethod: updated.verificationMethod ?? null,
@@ -64,7 +86,7 @@ export async function POST(
   } catch (error) {
     console.error("POST /api/domains/[id]/rotate-key error:", error);
     return NextResponse.json(
-      { error: "Failed to generate new API key." },
+      { error: "Failed to generate API key." },
       { status: 500 }
     );
   }

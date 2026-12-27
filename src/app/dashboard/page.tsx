@@ -4,10 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Domain } from "@/models/Domain";
 import { LoginEvent } from "@/models/LoginEvent";
-import { Subscription } from "@/models/Subscription";
 import { MAX_DOMAINS_PER_USER } from "@/lib/domain-utils";
-import { getLiveBillingSettings } from "@/lib/billing-settings";
-import { isAdminUser } from "@/lib/admin";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +17,7 @@ export default async function DashboardPage() {
 
   await connectToDatabase();
 
-  const [userDoc, domainDocs, eventDocs, subscriptionDoc, billing, isAdmin] =
+  const [userDoc, domainDocs, eventDocs, totalAnomalies, openHighRiskCount] =
     await Promise.all([
       User.findById(session.userId)
         .select("name email organization lastLoginIp lastLoginAt")
@@ -28,11 +25,14 @@ export default async function DashboardPage() {
       Domain.find({ userId: session.userId }).sort({ createdAt: -1 }).lean(),
       LoginEvent.find({ userId: session.userId })
         .sort({ createdAt: -1 })
-        .limit(40)
+        .limit(5)
         .lean(),
-      Subscription.findOne({ userId: session.userId }).lean(),
-      getLiveBillingSettings(),
-      isAdminUser(session.userId, session.email),
+      LoginEvent.countDocuments({ userId: session.userId, isAnomalous: true }),
+      LoginEvent.countDocuments({
+        userId: session.userId,
+        status: "open",
+        severity: { $in: ["high", "critical"] },
+      }),
     ]);
 
   if (!userDoc) {
@@ -55,7 +55,7 @@ export default async function DashboardPage() {
     environment: d.environment,
     sensitivity: d.sensitivity,
     status: d.status,
-    apiKey: d.apiKey,
+    apiKey: d.apiKey || "",
     verificationToken: d.verificationToken,
     verified: Boolean(d.verified),
     verificationMethod: d.verificationMethod ?? null,
@@ -65,7 +65,7 @@ export default async function DashboardPage() {
     createdAt: d.createdAt.toISOString(),
   }));
 
-  const events = eventDocs.map((e) => ({
+  const recentEvents = eventDocs.map((e) => ({
     id: e._id.toString(),
     domainId: e.domainId.toString(),
     hostname: e.hostname,
@@ -90,33 +90,14 @@ export default async function DashboardPage() {
     remaining: Math.max(0, MAX_DOMAINS_PER_USER - domains.length),
   };
 
-  const subscription = subscriptionDoc
-    ? {
-        id: subscriptionDoc._id.toString(),
-        planName: subscriptionDoc.planName,
-        billingCycle: subscriptionDoc.billingCycle,
-        amount: subscriptionDoc.amount,
-        currency: subscriptionDoc.currency,
-        status: subscriptionDoc.status,
-        autoRenew: subscriptionDoc.autoRenew,
-        currentPeriodStart: subscriptionDoc.currentPeriodStart.toISOString(),
-        currentPeriodEnd: subscriptionDoc.currentPeriodEnd.toISOString(),
-        nextBillingDate: subscriptionDoc.nextBillingDate.toISOString(),
-        isActive:
-          subscriptionDoc.status === "active" &&
-          new Date(subscriptionDoc.currentPeriodEnd).getTime() > Date.now(),
-      }
-    : null;
-
   return (
     <DashboardClient
       user={user}
       initialDomains={domains}
-      initialEvents={events}
+      recentEvents={recentEvents}
       initialQuota={quota}
-      initialSubscription={subscription}
-      initialPlans={billing.plans}
-      isAdmin={isAdmin}
+      totalAnomalies={totalAnomalies}
+      openHighRiskCount={openHighRiskCount}
     />
   );
 }

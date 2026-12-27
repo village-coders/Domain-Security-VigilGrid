@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import {
-  attachSessionCookie,
-  getSession,
-  signSessionToken,
-} from "@/lib/auth";
-import { isAdminUser } from "@/lib/admin";
+import { attachSessionCookie, signSessionToken } from "@/lib/auth";
+import { getAdminSession } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 
@@ -13,18 +9,9 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session) {
+    const adminSession = await getAdminSession();
+    if (!adminSession) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const adminId = session.impersonatedBy?.userId || session.userId;
-    const adminEmail = session.impersonatedBy?.email || session.email;
-    const adminName = session.impersonatedBy?.name || session.name;
-
-    const admin = await isAdminUser(adminId, adminEmail);
-    if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();
@@ -33,13 +20,6 @@ export async function POST(request: NextRequest) {
 
     if (!mongoose.Types.ObjectId.isValid(targetUserId)) {
       return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
-    }
-
-    if (targetUserId === adminId) {
-      return NextResponse.json(
-        { error: "You are already signed in as this account." },
-        { status: 400 }
-      );
     }
 
     await connectToDatabase();
@@ -57,9 +37,9 @@ export async function POST(request: NextRequest) {
       name: targetUser.name,
       organization: targetUser.organization || "",
       impersonatedBy: {
-        userId: adminId,
-        email: adminEmail,
-        name: adminName,
+        userId: adminSession.adminId,
+        email: adminSession.email,
+        name: adminSession.name,
       },
     });
 

@@ -42,7 +42,7 @@ export async function GET() {
         environment: d.environment,
         sensitivity: d.sensitivity,
         status: d.status,
-        apiKey: d.apiKey,
+        apiKey: d.apiKey || "",
         verificationToken: d.verificationToken,
         verified: Boolean(d.verified),
         verificationMethod: d.verificationMethod ?? null,
@@ -60,7 +60,7 @@ export async function GET() {
   } catch (error) {
     console.error("GET /api/domains error:", error);
     return NextResponse.json(
-      { error: "Failed to load secured domains." },
+      { error: "Failed to load admin consoles." },
       { status: 500 }
     );
   }
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Please enter a valid domain name (e.g. app.yourcompany.com or yourcompany.io).",
+            "Please enter a valid admin console hostname (e.g. admin.yourcompany.com).",
         },
         { status: 400 }
       );
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
       body.environment
     )
       ? body.environment
-      : "production";
+      : "admin";
     const sensitivity: DomainSensitivity = ALLOWED_SENSITIVITIES.includes(
       body.sensitivity
     )
@@ -102,30 +102,12 @@ export async function POST(request: NextRequest) {
 
     await connectToDatabase();
 
-    // Require an active Monthly or Yearly subscription before adding a domain
-    const activeSubscription = await Subscription.findOne({
-      userId: session.userId,
-      status: "active",
-      currentPeriodEnd: { $gt: new Date() },
-    }).lean();
-
-    if (!activeSubscription) {
-      return NextResponse.json(
-        {
-          error:
-            "An active Monthly or Yearly subscription is required before adding a domain. Visit Payment Methods to subscribe.",
-          code: "SUBSCRIPTION_REQUIRED",
-        },
-        { status: 402 }
-      );
-    }
-
-    // Strictly enforce maximum of 4 domains per account
+    // Enforce maximum of 4 admin consoles per account (adding consoles is free)
     const currentCount = await Domain.countDocuments({ userId: session.userId });
     if (currentCount >= MAX_DOMAINS_PER_USER) {
       return NextResponse.json(
         {
-          error: `Domain limit reached (${MAX_DOMAINS_PER_USER}/${MAX_DOMAINS_PER_USER}). Remove an existing domain to add a new one.`,
+          error: `Admin console limit reached (${MAX_DOMAINS_PER_USER}/${MAX_DOMAINS_PER_USER}). Remove an existing admin console to add a new one.`,
           code: "DOMAIN_QUOTA_EXCEEDED",
         },
         { status: 403 }
@@ -139,21 +121,34 @@ export async function POST(request: NextRequest) {
 
     if (duplicate) {
       return NextResponse.json(
-        { error: `${hostname} is already secured in your workspace.` },
+        { error: `${hostname} is already registered as an admin console.` },
         { status: 409 }
       );
     }
 
-    const domain = await Domain.create({
+    // Only auto-provision an API key if the user already has an active subscription.
+    // Otherwise, the console is created without an API key until they subscribe & generate one.
+    const activeSubscription = await Subscription.findOne({
+      userId: session.userId,
+      status: "active",
+      currentPeriodEnd: { $gt: new Date() },
+    }).lean();
+
+    const domainPayload: Record<string, unknown> = {
       userId: session.userId,
       hostname,
       label: label || hostname.split(".")[0].toUpperCase(),
       environment,
       sensitivity,
       status: "active",
-      apiKey: generateDomainApiKey(),
       verificationToken: generateVerificationToken(),
-    });
+    };
+
+    if (activeSubscription) {
+      domainPayload.apiKey = generateDomainApiKey();
+    }
+
+    const domain = await Domain.create(domainPayload);
 
     return NextResponse.json(
       {
@@ -164,7 +159,7 @@ export async function POST(request: NextRequest) {
           environment: domain.environment,
           sensitivity: domain.sensitivity,
           status: domain.status,
-          apiKey: domain.apiKey,
+          apiKey: domain.apiKey || "",
           verificationToken: domain.verificationToken,
           verified: Boolean(domain.verified),
           verificationMethod: domain.verificationMethod ?? null,
@@ -184,7 +179,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST /api/domains error:", error);
     return NextResponse.json(
-      { error: "Unable to register domain right now." },
+      { error: "Unable to register admin console right now." },
       { status: 500 }
     );
   }

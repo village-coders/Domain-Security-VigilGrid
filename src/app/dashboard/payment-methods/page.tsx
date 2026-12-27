@@ -6,33 +6,21 @@ import { Domain } from "@/models/Domain";
 import { PaymentMethod } from "@/models/PaymentMethod";
 import { Subscription } from "@/models/Subscription";
 import { MAX_DOMAINS_PER_USER } from "@/lib/domain-utils";
-import { getLiveBillingSettings } from "@/lib/billing-settings";
-import {
-  normalizeBillingCycle,
-  normalizePlanTier,
-} from "@/lib/billing-plans";
+import { normalizePlanTier } from "@/lib/billing-plans";
 import { isAdminUser } from "@/lib/admin";
 import { PaymentMethodsClient } from "@/components/dashboard/PaymentMethodsClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function PaymentMethodsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ plan?: string; cycle?: string }>;
-}) {
+export default async function PaymentMethodsPage() {
   const session = await getSession();
   if (!session) {
     redirect("/login");
   }
 
-  const resolvedParams = await searchParams;
-  const initialSelectedTier = normalizePlanTier(resolvedParams?.plan);
-  const initialSelectedCycle = normalizeBillingCycle(resolvedParams?.cycle);
-
   await connectToDatabase();
 
-  const [userDoc, domainCount, methodDocs, subscriptionDoc, billing, isAdmin] =
+  const [userDoc, domainCount, methodDocs, subscriptionDoc, isAdmin] =
     await Promise.all([
       User.findById(session.userId)
         .select("name email organization lastLoginIp lastLoginAt")
@@ -42,7 +30,6 @@ export default async function PaymentMethodsPage({
         .sort({ isDefault: -1, createdAt: -1 })
         .lean(),
       Subscription.findOne({ userId: session.userId }).lean(),
-      getLiveBillingSettings(),
       isAdminUser(session.userId, session.email),
     ]);
 
@@ -100,9 +87,6 @@ export default async function PaymentMethodsPage({
       quota={quota}
       initialPaymentMethods={paymentMethods}
       initialSubscription={subscription}
-      initialTiers={billing.tiers}
-      initialSelectedTier={initialSelectedTier}
-      initialSelectedCycle={initialSelectedCycle}
       isAdmin={isAdmin}
     />
   );
