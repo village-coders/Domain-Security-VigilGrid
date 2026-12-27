@@ -4,7 +4,10 @@ import { Subscription } from "@/models/Subscription";
 import { PaymentMethod } from "@/models/PaymentMethod";
 import { Invoice } from "@/models/Invoice";
 import { generateInvoiceNumber } from "@/lib/invoice-utils";
-import { addBillingInterval } from "@/lib/billing-plans";
+import {
+  addBillingInterval,
+  normalizePlanTier,
+} from "@/lib/billing-plans";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
 import { chargeVaultedCard } from "@/lib/paypal";
 
@@ -20,7 +23,7 @@ async function runRenewals(request: NextRequest) {
   }
 
   await connectToDatabase();
-  const { plans } = await getLiveBillingSettings();
+  const { tiers } = await getLiveBillingSettings();
 
   const now = new Date();
   const dueSubscriptions = await Subscription.find({
@@ -60,13 +63,14 @@ async function runRenewals(request: NextRequest) {
         continue;
       }
 
-      const plan = plans[sub.billingCycle];
+      const tier = normalizePlanTier(sub.planTier);
+      const plan = tiers[tier][sub.billingCycle];
       const charge = await chargeVaultedCard({
         vaultTokenId: card.vaultTokenId,
         amount: plan.amount,
         currency: plan.currency,
         description: `${plan.name} (Automatic Renewal)`,
-        customId: `${sub.userId.toString()}:${sub.billingCycle}:renewal`,
+        customId: `${sub.userId.toString()}:${tier}:${sub.billingCycle}:renewal`,
         isRecurring: true,
       });
 

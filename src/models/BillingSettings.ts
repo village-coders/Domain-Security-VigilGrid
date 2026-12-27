@@ -1,14 +1,33 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
+import { DEFAULT_TIER_PRICING } from "@/lib/billing-plans";
+
+export interface ITierPriceSubdoc {
+  monthlyPrice: number;
+  yearlyPrice: number;
+}
 
 export interface IBillingSettings extends Document {
   key: string;
   monthlyPrice: number;
   yearlyPrice: number;
+  tiers?: {
+    starter: ITierPriceSubdoc;
+    pro: ITierPriceSubdoc;
+    enterprise: ITierPriceSubdoc;
+  };
   currency: string;
   updatedBy: string;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const TierPriceSchema = new Schema<ITierPriceSubdoc>(
+  {
+    monthlyPrice: { type: Number, required: true, min: 1 },
+    yearlyPrice: { type: Number, required: true, min: 1 },
+  },
+  { _id: false }
+);
 
 const BillingSettingsSchema = new Schema<IBillingSettings>(
   {
@@ -22,13 +41,27 @@ const BillingSettingsSchema = new Schema<IBillingSettings>(
       type: Number,
       required: true,
       min: 1,
-      default: 29,
+      default: DEFAULT_TIER_PRICING.pro.monthlyPrice,
     },
     yearlyPrice: {
       type: Number,
       required: true,
       min: 1,
-      default: 312,
+      default: DEFAULT_TIER_PRICING.pro.yearlyPrice,
+    },
+    tiers: {
+      starter: {
+        type: TierPriceSchema,
+        default: () => ({ ...DEFAULT_TIER_PRICING.starter }),
+      },
+      pro: {
+        type: TierPriceSchema,
+        default: () => ({ ...DEFAULT_TIER_PRICING.pro }),
+      },
+      enterprise: {
+        type: TierPriceSchema,
+        default: () => ({ ...DEFAULT_TIER_PRICING.enterprise }),
+      },
     },
     currency: {
       type: String,

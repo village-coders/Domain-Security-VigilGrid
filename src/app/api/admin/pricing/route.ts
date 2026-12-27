@@ -4,7 +4,12 @@ import { isAdminUser } from "@/lib/admin";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BillingSettings } from "@/models/BillingSettings";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
-import { buildBillingPlans } from "@/lib/billing-plans";
+import {
+  buildBillingPlans,
+  buildBillingTiers,
+  PLAN_TIER_ORDER,
+  TierPricingMap,
+} from "@/lib/billing-plans";
 
 export const runtime = "nodejs";
 
@@ -44,33 +49,72 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const monthlyPrice = Number(body.monthlyPrice);
-    const yearlyPrice = Number(body.yearlyPrice);
+    const current = await getLiveBillingSettings();
+    const nextPricing: TierPricingMap = {
+      starter: { ...current.tierPricing.starter },
+      pro: { ...current.tierPricing.pro },
+      enterprise: { ...current.tierPricing.enterprise },
+    };
 
-    if (
-      !Number.isFinite(monthlyPrice) ||
-      monthlyPrice < 1 ||
-      monthlyPrice > 100000
+    if (body.tiers && typeof body.tiers === "object") {
+      for (const tier of PLAN_TIER_ORDER) {
+        const input = body.tiers[tier];
+        if (!input) continue;
+
+        const m = Number(input.monthlyPrice);
+        const y = Number(input.yearlyPrice);
+
+        if (!Number.isFinite(m) || m < 1 || m > 100000) {
+          return NextResponse.json(
+            {
+              error: `${tier.toUpperCase()} monthly price must be between $1 and $100,000.`,
+            },
+            { status: 400 }
+          );
+        }
+
+        if (!Number.isFinite(y) || y < 1 || y > 1000000) {
+          return NextResponse.json(
+            {
+              error: `${tier.toUpperCase()} yearly price must be between $1 and $1,000,000.`,
+            },
+            { status: 400 }
+          );
+        }
+
+        nextPricing[tier] = {
+          monthlyPrice: Number(m.toFixed(2)),
+          yearlyPrice: Number(y.toFixed(2)),
+        };
+      }
+    } else if (
+      body.monthlyPrice !== undefined &&
+      body.yearlyPrice !== undefined
     ) {
+      const m = Number(body.monthlyPrice);
+      const y = Number(body.yearlyPrice);
+      if (!Number.isFinite(m) || m < 1 || m > 100000) {
+        return NextResponse.json(
+          { error: "Monthly price must be between $1 and $100,000." },
+          { status: 400 }
+        );
+      }
+      if (!Number.isFinite(y) || y < 1 || y > 1000000) {
+        return NextResponse.json(
+          { error: "Yearly price must be between $1 and $1,000,000." },
+          { status: 400 }
+        );
+      }
+      nextPricing.pro = {
+        monthlyPrice: Number(m.toFixed(2)),
+        yearlyPrice: Number(y.toFixed(2)),
+      };
+    } else {
       return NextResponse.json(
-        { error: "Monthly price must be between $1 and $100,000." },
+        { error: "Pricing payload is required." },
         { status: 400 }
       );
     }
-
-    if (
-      !Number.isFinite(yearlyPrice) ||
-      yearlyPrice < 1 ||
-      yearlyPrice > 1000000
-    ) {
-      return NextResponse.json(
-        { error: "Yearly price must be between $1 and $1,000,000." },
-        { status: 400 }
-      );
-    }
-
-    const roundedMonthly = Number(monthlyPrice.toFixed(2));
-    const roundedYearly = Number(yearlyPrice.toFixed(2));
 
     await connectToDatabase();
 
@@ -79,8 +123,9 @@ export async function PATCH(request: NextRequest) {
       {
         $set: {
           key: "default",
-          monthlyPrice: roundedMonthly,
-          yearlyPrice: roundedYearly,
+          monthlyPrice: nextPricing.pro.monthlyPrice,
+          yearlyPrice: nextPricing.pro.yearlyPrice,
+          tiers: nextPricing,
           currency: "USD",
           updatedBy: session.email,
         },
@@ -91,10 +136,15 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({
       monthlyPrice: updated.monthlyPrice,
       yearlyPrice: updated.yearlyPrice,
+      tierPricing: nextPricing,
+      tiers: buildBillingTiers(nextPricing),
+      plans: buildBillingPlans(
+        nextPricing.pro.monthlyPrice,
+        nextPricing.pro.yearlyPrice
+      ),
       currency: updated.currency,
       updatedBy: updated.updatedBy,
       updatedAt: updated.updatedAt.toISOString(),
-      plans: buildBillingPlans(updated.monthlyPrice, updated.yearlyPrice),
     });
   } catch (error) {
     console.error("PATCH /api/admin/pricing error:", error);

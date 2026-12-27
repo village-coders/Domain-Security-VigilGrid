@@ -61,6 +61,7 @@ export interface PaymentMethodItem {
 
 export interface SubscriptionInfo {
   id: string;
+  planTier?: "starter" | "pro" | "enterprise";
   planName: string;
   billingCycle: "monthly" | "yearly";
   amount: number;

@@ -8,8 +8,9 @@ import { Subscription } from "@/models/Subscription";
 import { Invoice } from "@/models/Invoice";
 import { generateInvoiceNumber } from "@/lib/invoice-utils";
 import {
-  BillingCycleKey,
   addBillingInterval,
+  normalizeBillingCycle,
+  normalizePlanTier,
 } from "@/lib/billing-plans";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
 import { capturePayPalOrder, chargeVaultedCard } from "@/lib/paypal";
@@ -24,10 +25,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const cycle: BillingCycleKey =
-      body.billingCycle === "yearly" ? "yearly" : "monthly";
-    const { plans } = await getLiveBillingSettings();
-    const plan = plans[cycle];
+    const tier = normalizePlanTier(body.planTier);
+    const cycle = normalizeBillingCycle(body.billingCycle);
+    const { tiers } = await getLiveBillingSettings();
+    const plan = tiers[tier][cycle];
     const orderId = typeof body.orderId === "string" ? body.orderId.trim() : "";
     const paymentMethodId =
       typeof body.paymentMethodId === "string"
@@ -41,7 +42,6 @@ export async function POST(request: NextRequest) {
     let paymentLabel = "Credit / Debit Card";
 
     if (orderId) {
-      // Flow A: Capture newly submitted PayPal Card Fields order (and auto-save vaulted card!)
       const captured = await capturePayPalOrder(orderId);
       if (captured.status !== "COMPLETED") {
         return NextResponse.json(
@@ -59,7 +59,6 @@ export async function POST(request: NextRequest) {
           });
         }
 
-        // Make this newly paid card the default payment method for auto-renewal
         await PaymentMethod.updateMany(
           { userId: session.userId },
           { $set: { isDefault: false } }
@@ -89,7 +88,6 @@ export async function POST(request: NextRequest) {
       paymentMethodId &&
       mongoose.Types.ObjectId.isValid(paymentMethodId)
     ) {
-      // Flow B: 1-Click charge using an already-saved PayPal vaulted card
       savedMethodDoc = await PaymentMethod.findOne({
         _id: paymentMethodId,
         userId: session.userId,
@@ -107,7 +105,7 @@ export async function POST(request: NextRequest) {
         amount: plan.amount,
         currency: plan.currency,
         description: plan.name,
-        customId: `${session.userId}:${cycle}`,
+        customId: `${session.userId}:${tier}:${cycle}`,
         isRecurring: false,
       });
 
@@ -134,6 +132,7 @@ export async function POST(request: NextRequest) {
       { userId: session.userId },
       {
         $set: {
+          planTier: tier,
           planName: plan.name,
           billingCycle: cycle,
           amount: plan.amount,
@@ -150,7 +149,6 @@ export async function POST(request: NextRequest) {
       { upsert: true, new: true }
     );
 
-    // Automatically record a Paid Invoice in MongoDB
     const periodText = `${now.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -188,6 +186,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       subscription: {
         id: subscription._id.toString(),
+        planTier: subscription.planTier || tier,
         planName: subscription.planName,
         billingCycle: subscription.billingCycle,
         amount: subscription.amount,

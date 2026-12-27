@@ -19,10 +19,13 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { PricingSection } from "@/components/site/PricingSection";
 import { ParticleField } from "@/components/ParticleField";
+import type { PlanTierKey, TierPlanBundle } from "@/lib/billing-plans";
 
 interface LandingInteractiveProps {
   isAuthenticated: boolean;
+  tiers: Record<PlanTierKey, TierPlanBundle>;
 }
 
 interface ThreatScenario {
@@ -115,6 +118,7 @@ const SCENARIOS: ThreatScenario[] = [
 
 export function LandingInteractive({
   isAuthenticated,
+  tiers,
 }: LandingInteractiveProps) {
   const [activeScenarioIdx, setActiveScenarioIdx] = useState(0);
   const scenario = SCENARIOS[activeScenarioIdx];
@@ -997,6 +1001,13 @@ export function LandingInteractive({
           </div>
         </div>
       </section>
+
+      {/* SUBSCRIPTION PLANS SECTION */}
+      <PricingSection
+        tiers={tiers}
+        isAuthenticated={isAuthenticated}
+        compact
+      />
 
       {/* ENGINEERING GUARANTEES STRIP */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16">

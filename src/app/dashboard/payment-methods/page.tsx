@@ -7,16 +7,28 @@ import { PaymentMethod } from "@/models/PaymentMethod";
 import { Subscription } from "@/models/Subscription";
 import { MAX_DOMAINS_PER_USER } from "@/lib/domain-utils";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
+import {
+  normalizeBillingCycle,
+  normalizePlanTier,
+} from "@/lib/billing-plans";
 import { isAdminUser } from "@/lib/admin";
 import { PaymentMethodsClient } from "@/components/dashboard/PaymentMethodsClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function PaymentMethodsPage() {
+export default async function PaymentMethodsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string; cycle?: string }>;
+}) {
   const session = await getSession();
   if (!session) {
     redirect("/login");
   }
+
+  const resolvedParams = await searchParams;
+  const initialSelectedTier = normalizePlanTier(resolvedParams?.plan);
+  const initialSelectedCycle = normalizeBillingCycle(resolvedParams?.cycle);
 
   await connectToDatabase();
 
@@ -66,6 +78,7 @@ export default async function PaymentMethodsPage() {
   const subscription = subscriptionDoc
     ? {
         id: subscriptionDoc._id.toString(),
+        planTier: normalizePlanTier(subscriptionDoc.planTier),
         planName: subscriptionDoc.planName,
         billingCycle: subscriptionDoc.billingCycle,
         amount: subscriptionDoc.amount,
@@ -87,7 +100,9 @@ export default async function PaymentMethodsPage() {
       quota={quota}
       initialPaymentMethods={paymentMethods}
       initialSubscription={subscription}
-      initialPlans={billing.plans}
+      initialTiers={billing.tiers}
+      initialSelectedTier={initialSelectedTier}
+      initialSelectedCycle={initialSelectedCycle}
       isAdmin={isAdmin}
     />
   );

@@ -35,6 +35,14 @@ export function SiteFooter() {
             </li>
             <li>
               <Link
+                href="/pricing"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Pricing
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/integrations"
                 className="hover:text-emerald-700 transition-colors"
               >

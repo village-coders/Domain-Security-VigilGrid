@@ -149,8 +149,7 @@ export default async function AdminPage() {
         remaining: Math.max(0, MAX_DOMAINS_PER_USER - myDomainCount),
       }}
       initialPricing={{
-        monthlyPrice: billing.monthlyPrice,
-        yearlyPrice: billing.yearlyPrice,
+        tierPricing: billing.tierPricing,
         currency: billing.currency,
         updatedBy: billing.updatedBy,
         updatedAt: billing.updatedAt,

@@ -29,7 +29,12 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ParticleField } from "@/components/ParticleField";
-import { buildBillingPlans } from "@/lib/billing-plans";
+import {
+  buildBillingTiers,
+  PLAN_TIER_ORDER,
+  type PlanTierKey,
+  type TierPricingMap,
+} from "@/lib/billing-plans";
 import type { QuotaInfo, UserProfile } from "@/types/dashboard";
 
 export interface AdminUserRow {
@@ -62,8 +67,7 @@ interface AdminClientProps {
   user: UserProfile;
   quota: QuotaInfo;
   initialPricing: {
-    monthlyPrice: number;
-    yearlyPrice: number;
+    tierPricing: TierPricingMap;
     currency: string;
     updatedBy: string;
     updatedAt: string | null;
@@ -107,13 +111,23 @@ export function AdminClient({
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Pricing state
-  const [monthlyInput, setMonthlyInput] = useState(
-    String(initialPricing.monthlyPrice)
-  );
-  const [yearlyInput, setYearlyInput] = useState(
-    String(initialPricing.yearlyPrice)
-  );
+  // Pricing state (all 3 tiers)
+  const [tierInputs, setTierInputs] = useState<
+    Record<PlanTierKey, { monthlyPrice: string; yearlyPrice: string }>
+  >({
+    starter: {
+      monthlyPrice: String(initialPricing.tierPricing.starter.monthlyPrice),
+      yearlyPrice: String(initialPricing.tierPricing.starter.yearlyPrice),
+    },
+    pro: {
+      monthlyPrice: String(initialPricing.tierPricing.pro.monthlyPrice),
+      yearlyPrice: String(initialPricing.tierPricing.pro.yearlyPrice),
+    },
+    enterprise: {
+      monthlyPrice: String(initialPricing.tierPricing.enterprise.monthlyPrice),
+      yearlyPrice: String(initialPricing.tierPricing.enterprise.yearlyPrice),
+    },
+  });
   const [lastUpdatedBy, setLastUpdatedBy] = useState(initialPricing.updatedBy);
   const [lastUpdatedAt, setLastUpdatedAt] = useState(initialPricing.updatedAt);
   const [saving, setSaving] = useState(false);
@@ -138,11 +152,35 @@ export function AdminClient({
 
   const onlineSet = useMemo(() => new Set(onlineUserIds), [onlineUserIds]);
 
-  const previewPlans = useMemo(() => {
-    const m = Number(monthlyInput) || initialPricing.monthlyPrice;
-    const y = Number(yearlyInput) || initialPricing.yearlyPrice;
-    return buildBillingPlans(m, y);
-  }, [monthlyInput, yearlyInput, initialPricing]);
+  const previewTiers = useMemo(() => {
+    const parsed: TierPricingMap = {
+      starter: {
+        monthlyPrice:
+          Number(tierInputs.starter.monthlyPrice) ||
+          initialPricing.tierPricing.starter.monthlyPrice,
+        yearlyPrice:
+          Number(tierInputs.starter.yearlyPrice) ||
+          initialPricing.tierPricing.starter.yearlyPrice,
+      },
+      pro: {
+        monthlyPrice:
+          Number(tierInputs.pro.monthlyPrice) ||
+          initialPricing.tierPricing.pro.monthlyPrice,
+        yearlyPrice:
+          Number(tierInputs.pro.yearlyPrice) ||
+          initialPricing.tierPricing.pro.yearlyPrice,
+      },
+      enterprise: {
+        monthlyPrice:
+          Number(tierInputs.enterprise.monthlyPrice) ||
+          initialPricing.tierPricing.enterprise.monthlyPrice,
+        yearlyPrice:
+          Number(tierInputs.enterprise.yearlyPrice) ||
+          initialPricing.tierPricing.enterprise.yearlyPrice,
+      },
+    };
+    return buildBillingTiers(parsed);
+  }, [tierInputs, initialPricing]);
 
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
@@ -212,11 +250,14 @@ export function AdminClient({
     };
   }, []);
 
-  function applyDiscount(percent: number) {
-    const m = Number(monthlyInput);
+  function applyDiscount(tier: PlanTierKey, percent: number) {
+    const m = Number(tierInputs[tier].monthlyPrice);
     if (!Number.isFinite(m) || m <= 0) return;
     const discounted = Math.round(m * 12 * (1 - percent / 100));
-    setYearlyInput(String(Math.max(1, discounted)));
+    setTierInputs((prev) => ({
+      ...prev,
+      [tier]: { ...prev[tier], yearlyPrice: String(Math.max(1, discounted)) },
+    }));
   }
 
   async function handleSavePricing(e: React.FormEvent) {
@@ -225,13 +266,27 @@ export function AdminClient({
     setSaving(true);
 
     try {
+      const payload = {
+        tiers: {
+          starter: {
+            monthlyPrice: Number(tierInputs.starter.monthlyPrice),
+            yearlyPrice: Number(tierInputs.starter.yearlyPrice),
+          },
+          pro: {
+            monthlyPrice: Number(tierInputs.pro.monthlyPrice),
+            yearlyPrice: Number(tierInputs.pro.yearlyPrice),
+          },
+          enterprise: {
+            monthlyPrice: Number(tierInputs.enterprise.monthlyPrice),
+            yearlyPrice: Number(tierInputs.enterprise.yearlyPrice),
+          },
+        },
+      };
+
       const res = await fetch("/api/admin/pricing", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          monthlyPrice: Number(monthlyInput),
-          yearlyPrice: Number(yearlyInput),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -241,14 +296,26 @@ export function AdminClient({
         return;
       }
 
-      setMonthlyInput(String(data.monthlyPrice));
-      setYearlyInput(String(data.yearlyPrice));
+      if (data.tierPricing) {
+        setTierInputs({
+          starter: {
+            monthlyPrice: String(data.tierPricing.starter.monthlyPrice),
+            yearlyPrice: String(data.tierPricing.starter.yearlyPrice),
+          },
+          pro: {
+            monthlyPrice: String(data.tierPricing.pro.monthlyPrice),
+            yearlyPrice: String(data.tierPricing.pro.yearlyPrice),
+          },
+          enterprise: {
+            monthlyPrice: String(data.tierPricing.enterprise.monthlyPrice),
+            yearlyPrice: String(data.tierPricing.enterprise.yearlyPrice),
+          },
+        });
+      }
       setLastUpdatedBy(data.updatedBy || user.email);
       setLastUpdatedAt(data.updatedAt || new Date().toISOString());
       setSaving(false);
-      showToast(
-        `Live pricing updated: $${data.monthlyPrice}/mo · $${data.yearlyPrice}/yr`
-      );
+      showToast("Live pricing updated across Landing, Pricing & Checkout!");
       router.refresh();
     } catch {
       setError("Network error while saving pricing.");
@@ -743,109 +810,26 @@ export function AdminClient({
             </div>
           </section>
 
-          {/* Live Subscription Pricing Editor */}
-          <section className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Live Subscription Pricing Editor (All 3 Plans) */}
+          <section className="space-y-4">
             <form
               onSubmit={handleSavePricing}
-              className="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-7 space-y-6"
+              className="glass-panel rounded-2xl p-6 sm:p-7 space-y-6"
             >
-              <div className="border-b border-slate-200 pb-4">
-                <h2 className="text-lg font-bold text-[#0b0f17]">
-                  Edit Subscription Pricing
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Changes take effect immediately for all new checkouts, payment
-                  screens, and automatic renewals.
-                </p>
-              </div>
-
-              {error && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-700">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <span>{error}</span>
+              <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-[#0b0f17]">
+                    Edit Subscription Plans Pricing
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Updates the Landing Page, Pricing Page, Checkout, and
+                    automatic renewals immediately.
+                  </p>
                 </div>
-              )}
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="monthly-price"
-                    className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600"
-                  >
-                    Monthly Price (USD)
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-slate-500">
-                      $
-                    </span>
-                    <input
-                      id="monthly-price"
-                      type="number"
-                      min="1"
-                      step="0.01"
-                      required
-                      value={monthlyInput}
-                      onChange={(e) => setMonthlyInput(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-4 py-2.5 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="yearly-price"
-                    className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600"
-                  >
-                    Yearly Price (USD)
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-slate-500">
-                      $
-                    </span>
-                    <input
-                      id="yearly-price"
-                      type="number"
-                      min="1"
-                      step="0.01"
-                      required
-                      value={yearlyInput}
-                      onChange={(e) => setYearlyInput(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-4 py-2.5 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-slate-500 mr-1">
-                  <Percent className="w-3 h-3" />
-                  Quick Yearly Discount:
-                </span>
-                {[10, 15, 20].map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    onClick={() => applyDiscount(pct)}
-                    className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 hover:border-[#0b0f17] hover:bg-white transition-colors cursor-pointer"
-                  >
-                    {pct}% off
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
-                <div className="text-[11px] font-mono text-slate-500">
-                  {lastUpdatedAt
-                    ? `Last updated ${new Date(
-                        lastUpdatedAt
-                      ).toLocaleDateString()} by ${lastUpdatedBy || "admin"}`
-                    : "Using default workspace pricing"}
-                </div>
-
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
                 >
                   {saving ? (
                     <>
@@ -855,65 +839,138 @@ export function AdminClient({
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      Save Live Pricing
+                      Save All 3 Plans
                     </>
                   )}
                 </button>
               </div>
-            </form>
 
-            {/* Live Checkout Preview */}
-            <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-              <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">
-                Live Customer Preview
-              </div>
-              <div className="space-y-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-[10px] font-mono font-bold uppercase text-slate-500">
-                    MONTHLY PLAN
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-1">
-                    <span className="text-2xl font-bold font-mono text-[#0b0f17]">
-                      ${previewPlans.monthly.amount}
-                    </span>
-                    <span className="text-xs font-mono text-slate-500">
-                      / month
-                    </span>
-                  </div>
+              {error && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-700">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <span>{error}</span>
                 </div>
+              )}
 
-                <div className="rounded-xl border border-[#0b0f17] bg-[#0b0f17] text-white p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase">
-                      YEARLY PLAN
-                    </span>
-                    {previewPlans.yearly.savingsBadge && (
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#c8ff2e] text-[#0b0f17]">
-                        {previewPlans.yearly.savingsBadge}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-bold font-mono">
-                      ${previewPlans.yearly.amount}
-                    </span>
-                    <span className="text-xs font-mono text-slate-300">
-                      / year
-                    </span>
-                    {previewPlans.yearly.originalAmount && (
-                      <span className="text-xs font-mono line-through text-slate-400 ml-1">
-                        ${previewPlans.yearly.originalAmount}
-                      </span>
-                    )}
-                  </div>
-                  {previewPlans.yearly.monthlyEquivalent && (
-                    <div className="mt-1 text-[11px] font-mono text-slate-300">
-                      ${previewPlans.yearly.monthlyEquivalent}/mo billed annually
+              <div className="grid lg:grid-cols-3 gap-5">
+                {PLAN_TIER_ORDER.map((tierKey) => {
+                  const bundle = previewTiers[tierKey];
+                  const inputs = tierInputs[tierKey];
+                  return (
+                    <div
+                      key={tierKey}
+                      className={`rounded-xl border p-5 space-y-4 ${
+                        bundle.highlighted
+                          ? "border-[#0b0f17] bg-slate-50"
+                          : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-[#0b0f17]">
+                          {bundle.name} Plan
+                        </span>
+                        {bundle.yearly.savingsBadge && (
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                            {bundle.yearly.savingsBadge}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="space-y-1">
+                          <label
+                            htmlFor={`${tierKey}-monthly`}
+                            className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600"
+                          >
+                            Monthly (USD)
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-slate-500">
+                              $
+                            </span>
+                            <input
+                              id={`${tierKey}-monthly`}
+                              type="number"
+                              min="1"
+                              step="0.01"
+                              required
+                              value={inputs.monthlyPrice}
+                              onChange={(e) =>
+                                setTierInputs((prev) => ({
+                                  ...prev,
+                                  [tierKey]: {
+                                    ...prev[tierKey],
+                                    monthlyPrice: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-3 py-2 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label
+                            htmlFor={`${tierKey}-yearly`}
+                            className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600"
+                          >
+                            Yearly (USD)
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-slate-500">
+                              $
+                            </span>
+                            <input
+                              id={`${tierKey}-yearly`}
+                              type="number"
+                              min="1"
+                              step="0.01"
+                              required
+                              value={inputs.yearlyPrice}
+                              onChange={(e) =>
+                                setTierInputs((prev) => ({
+                                  ...prev,
+                                  [tierKey]: {
+                                    ...prev[tierKey],
+                                    yearlyPrice: e.target.value,
+                                  },
+                                }))
+                              }
+                              className="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-3 py-2 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-slate-500 mr-0.5">
+                          <Percent className="w-3 h-3" />
+                          Yearly:
+                        </span>
+                        {[10, 15, 20].map((pct) => (
+                          <button
+                            key={pct}
+                            type="button"
+                            onClick={() => applyDiscount(tierKey, pct)}
+                            className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-mono font-bold text-slate-700 hover:border-[#0b0f17] cursor-pointer"
+                          >
+                            {pct}% off
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  )}
-                </div>
+                  );
+                })}
               </div>
-            </div>
+
+              <div className="text-[11px] font-mono text-slate-500 pt-2 border-t border-slate-200">
+                {lastUpdatedAt
+                  ? `Last updated ${new Date(
+                      lastUpdatedAt
+                    ).toLocaleDateString()} by ${lastUpdatedBy || "admin"}`
+                  : "Using default workspace pricing"}
+              </div>
+            </form>
           </section>
         </main>
       </div>

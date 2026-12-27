@@ -32,6 +32,7 @@ declare global {
 
 interface PayPalCardFormProps {
   mode: "subscribe" | "vault_only";
+  planTier?: "starter" | "pro" | "enterprise";
   billingCycle?: "monthly" | "yearly";
   submitLabel: string;
   onSuccess: (result: {
@@ -69,6 +70,7 @@ function CardFormSkeleton() {
 
 export function PayPalCardForm({
   mode,
+  planTier = "pro",
   billingCycle = "monthly",
   submitLabel,
   onSuccess,
@@ -83,6 +85,8 @@ export function PayPalCardForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const planTierRef = useRef(planTier);
+  planTierRef.current = planTier;
   const billingCycleRef = useRef(billingCycle);
   billingCycleRef.current = billingCycle;
   const onSuccessRef = useRef(onSuccess);
@@ -188,7 +192,10 @@ export function PayPalCardForm({
             const res = await fetch("/api/subscriptions/create-order", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ billingCycle: billingCycleRef.current }),
+              body: JSON.stringify({
+                planTier: planTierRef.current,
+                billingCycle: billingCycleRef.current,
+              }),
             });
             const data = await res.json();
             if (!res.ok || !data.id) {
@@ -203,6 +210,7 @@ export function PayPalCardForm({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 orderId: data.orderID,
+                planTier: planTierRef.current,
                 billingCycle: billingCycleRef.current,
               }),
             });
