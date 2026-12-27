@@ -123,9 +123,9 @@ export default async function SecurityPage() {
                     "Persistent encrypted audit ledger",
                   ],
                   [
-                    "Domain Ownership Verification",
-                    "None",
-                    "DNS TXT & HTML Meta Tag proofs",
+                    "API Key Lifecycle Control",
+                    "Static shared secrets",
+                    "1-click per-domain key rotation",
                   ],
                 ].map(([cap, raw, ag]) => (
                   <tr key={cap} className="hover:bg-slate-50">
@@ -177,9 +177,9 @@ export default async function SecurityPage() {
                 body: "Your application completes authentication first and only forwards the account identifier, IP address, and device metadata.",
               },
               {
-                tag: "VERIFIED OWNERSHIP",
-                title: "DNS TXT & HTML Meta Proofs",
-                body: "Prove control of any domain using either a `_accessguard` DNS TXT record or a `<meta name=\"accessguard-verification\">` tag.",
+                tag: "KEY ISOLATION",
+                title: "Instant Per-Domain Key Rotation",
+                body: "Generate a fresh `ag_live` key for any domain in one click, immediately invalidating compromised credentials.",
               },
               {
                 tag: "HARDENED SESSIONS",

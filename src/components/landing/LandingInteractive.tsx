@@ -816,7 +816,7 @@ export function LandingInteractive({
                   host: "ops.yourdomain.com",
                   tag: "INTERNAL",
                   title: "Engineering & Staging",
-                  desc: "Verify domain ownership via DNS TXT or HTML Meta tags and isolate internal tooling telemetry.",
+                  desc: "Protect internal tooling and staging consoles with isolated API keys and instant key rotation.",
                 },
               ].map((surface) => (
                 <div
@@ -867,8 +867,8 @@ export function LandingInteractive({
                   pct: "98%",
                 },
                 {
-                  label: "Domain Ownership Verification",
-                  detail: "DNS TXT record or HTML <meta> tag",
+                  label: "On-Demand API Key Rotation",
+                  detail: "Generate fresh ag_live keys in one click",
                   pct: "100%",
                 },
                 {
@@ -1010,9 +1010,9 @@ export function LandingInteractive({
             },
             {
               icon: ShieldCheck,
-              metric: "DNS + META",
-              title: "Dual Ownership Verification",
-              desc: "Verify any domain in seconds using either a DNS TXT record or a simple HTML <meta> tag.",
+              metric: "KEY ROTATION",
+              title: "Instant API Key Generation",
+              desc: "Generate or rotate isolated per-domain ag_live keys anytime directly from your dashboard.",
             },
             {
               icon: Lock,

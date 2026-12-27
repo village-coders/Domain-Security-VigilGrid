@@ -43,6 +43,14 @@ export function SiteFooter() {
             </li>
             <li>
               <Link
+                href="/docs"
+                className="hover:text-emerald-700 transition-colors"
+              >
+                Docs
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/security"
                 className="hover:text-emerald-700 transition-colors"
               >

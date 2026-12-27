@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Globe,
   ShieldAlert,
+  Receipt,
   Plus,
   LogOut,
   Radar,
@@ -24,16 +26,23 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
+  RefreshCw,
+  BookOpen,
+  CreditCard,
+  Lock,
+  Settings,
+  KeyRound,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ParticleField } from "@/components/ParticleField";
 import { AddDomainModal } from "@/components/dashboard/AddDomainModal";
 import { SnippetModal } from "@/components/dashboard/SnippetModal";
-import { VerifyDomainModal } from "@/components/dashboard/VerifyDomainModal";
+import type { BillingCycleKey, BillingPlanConfig } from "@/lib/billing-plans";
 import type {
   DomainItem,
   LoginEventItem,
   QuotaInfo,
+  SubscriptionInfo,
   UserProfile,
 } from "@/types/dashboard";
 
@@ -42,6 +51,9 @@ interface DashboardClientProps {
   initialDomains: DomainItem[];
   initialEvents: LoginEventItem[];
   initialQuota: QuotaInfo;
+  initialSubscription: SubscriptionInfo | null;
+  initialPlans: Record<BillingCycleKey, BillingPlanConfig>;
+  isAdmin?: boolean;
 }
 
 type NavTab = "overview" | "domains" | "alerts";
@@ -64,8 +76,20 @@ export function DashboardClient({
   initialDomains,
   initialEvents,
   initialQuota,
+  initialSubscription,
+  initialPlans,
+  isAdmin = false,
 }: DashboardClientProps) {
   const router = useRouter();
+  const hasActiveSubscription = Boolean(initialSubscription?.isActive);
+
+  function handleOpenAddDomain() {
+    if (!hasActiveSubscription) {
+      router.push("/dashboard/payment-methods");
+      return;
+    }
+    setAddModalOpen(true);
+  }
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -75,9 +99,10 @@ export function DashboardClient({
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [snippetDomain, setSnippetDomain] = useState<DomainItem | null>(null);
-  const [verifyDomain, setVerifyDomain] = useState<DomainItem | null>(null);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [rotatingKeyId, setRotatingKeyId] = useState<string | null>(null);
+  const [confirmRotateId, setConfirmRotateId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -196,6 +221,29 @@ export function DashboardClient({
     }
   }
 
+  async function handleRotateApiKey(domain: DomainItem) {
+    setRotatingKeyId(domain.id);
+    try {
+      const res = await fetch(`/api/domains/${domain.id}/rotate-key`, {
+        method: "POST",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setDomains((prev) =>
+          prev.map((d) => (d.id === domain.id ? data.domain : d))
+        );
+        if (snippetDomain?.id === domain.id) {
+          setSnippetDomain(data.domain);
+        }
+        setRevealedKeys((prev) => ({ ...prev, [domain.id]: true }));
+        setConfirmRotateId(null);
+        showToast(`Generated new API key for ${domain.hostname}.`);
+      }
+    } finally {
+      setRotatingKeyId(null);
+    }
+  }
+
   async function copyApiKey(domain: DomainItem) {
     try {
       await navigator.clipboard.writeText(domain.apiKey);
@@ -310,6 +358,68 @@ export function DashboardClient({
                 </button>
               );
             })}
+
+            <Link
+              href="/dashboard/api-keys"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <KeyRound className="w-4 h-4 text-slate-500" />
+                API Keys
+              </span>
+            </Link>
+
+            <Link
+              href="/dashboard/payment-methods"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <CreditCard className="w-4 h-4 text-slate-500" />
+                Payment Methods
+              </span>
+              {!hasActiveSubscription && (
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">
+                  PAY
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/dashboard/invoices"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Receipt className="w-4 h-4 text-slate-500" />
+                Invoices &amp; Billing
+              </span>
+            </Link>
+
+            <Link
+              href="/docs"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <BookOpen className="w-4 h-4 text-slate-500" />
+                Documentation
+              </span>
+            </Link>
+
+            {isAdmin && (
+              <Link
+                href="/dashboard/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+              >
+                <span className="inline-flex items-center gap-3">
+                  <Settings className="w-4 h-4 text-emerald-700" />
+                  Admin Panel
+                </span>
+              </Link>
+            )}
           </nav>
 
           {/* 4-Domain Quota Gauge Card */}
@@ -357,12 +467,21 @@ export function DashboardClient({
 
             <button
               type="button"
-              disabled={remainingSlots === 0}
-              onClick={() => setAddModalOpen(true)}
+              disabled={remainingSlots === 0 && hasActiveSubscription}
+              onClick={handleOpenAddDomain}
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              {remainingSlots > 0 ? "Add Admin Console" : "4 / 4 Limit Reached"}
+              {hasActiveSubscription ? (
+                <>
+                  <Plus className="w-3.5 h-3.5" />
+                  {remainingSlots > 0 ? "Add Admin Console" : "4 / 4 Limit Reached"}
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5" />
+                  Subscribe to Add Domain
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -437,14 +556,23 @@ export function DashboardClient({
             <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
-                disabled={remainingSlots === 0}
-                onClick={() => setAddModalOpen(true)}
+                disabled={remainingSlots === 0 && hasActiveSubscription}
+                onClick={handleOpenAddDomain}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-all shadow-xs cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                {remainingSlots > 0
-                  ? `Add Admin Console (${quota.used}/${quota.limit})`
-                  : "Quota Full (4/4)"}
+                {hasActiveSubscription ? (
+                  <>
+                    <Plus className="w-4 h-4" />
+                    {remainingSlots > 0
+                      ? `Add Admin Console (${quota.used}/${quota.limit})`
+                      : "Quota Full (4/4)"}
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="w-4 h-4" />
+                    Subscribe to Add Domain
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -452,6 +580,42 @@ export function DashboardClient({
 
         {/* Main Workspace Body */}
         <main className="flex-1 p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
+          {/* Subscription Paywall Banner if not subscribed yet */}
+          {!hasActiveSubscription && (
+            <section className="rounded-2xl border border-slate-900 bg-[#0b0f17] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-[#c8ff2e]/15 border border-[#c8ff2e]/40 flex items-center justify-center text-[#c8ff2e] shrink-0">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-[#c8ff2e]">
+                    SUBSCRIPTION REQUIRED
+                  </div>
+                  <h2 className="text-base font-bold text-white">
+                    Activate a Monthly (${initialPlans.monthly.amount}/mo) or
+                    Yearly (${initialPlans.yearly.amount}/yr
+                    {initialPlans.yearly.savingsBadge
+                      ? ` — ${initialPlans.yearly.savingsBadge}`
+                      : ""}
+                    ) plan to add domains
+                  </h2>
+                  <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
+                    Pay securely by credit or debit card. Your card is
+                    automatically saved to Payment Methods for seamless
+                    automatic renewal.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/dashboard/payment-methods"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c8ff2e] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-[#0b0f17] hover:bg-white transition-colors shrink-0"
+              >
+                <CreditCard className="w-4 h-4" />
+                Subscribe Now
+              </Link>
+            </section>
+          )}
+
           {/* KPI Telemetry Strip */}
           <section className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div className="glass-panel rounded-2xl p-5">
@@ -590,18 +754,6 @@ export function DashboardClient({
                             <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-emerald-800 font-semibold uppercase">
                               {domain.sensitivity}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => setVerifyDomain(domain)}
-                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-bold uppercase transition-colors cursor-pointer ${
-                                domain.verified
-                                  ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-                                  : "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
-                              }`}
-                            >
-                              <ShieldCheck className="w-3 h-3" />
-                              {domain.verified ? "Verified" : "Unverified"}
-                            </button>
                           </div>
                         </div>
 
@@ -659,25 +811,42 @@ export function DashboardClient({
                               <Copy className="w-3.5 h-3.5" />
                             )}
                           </button>
+                          {confirmRotateId === domain.id ? (
+                            <div className="inline-flex items-center gap-1 ml-1">
+                              <button
+                                type="button"
+                                disabled={rotatingKeyId === domain.id}
+                                onClick={() => handleRotateApiKey(domain)}
+                                className="rounded-md bg-amber-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-amber-700 cursor-pointer"
+                              >
+                                {rotatingKeyId === domain.id
+                                  ? "..."
+                                  : "Rotate"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRotateId(null)}
+                                className="rounded-md bg-slate-200 px-1.5 py-1 text-[10px] text-slate-700 hover:bg-slate-300 cursor-pointer"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRotateId(domain.id)}
+                              title="Generate new API key"
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition-colors cursor-pointer"
+                            >
+                              <RefreshCw className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
 
                       {/* Actions Footer */}
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
                         <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setVerifyDomain(domain)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                              domain.verified
-                                ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-                                : "bg-sky-50 border-sky-300 text-sky-800 hover:bg-sky-100"
-                            }`}
-                          >
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            {domain.verified ? "Verified" : "Verify Ownership"}
-                          </button>
-
                           <button
                             type="button"
                             onClick={() => setSnippetDomain(domain)}
@@ -745,15 +914,20 @@ export function DashboardClient({
                   <button
                     key={`empty-slot-${idx}`}
                     type="button"
-                    onClick={() => setAddModalOpen(true)}
+                    onClick={handleOpenAddDomain}
                     className="group min-h-[196px] rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 hover:bg-emerald-50/50 hover:border-emerald-600 p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer"
                   >
                     <div className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 group-hover:border-emerald-500 group-hover:bg-emerald-50 flex items-center justify-center text-slate-500 group-hover:text-emerald-700 transition-colors">
-                      <Plus className="w-5 h-5" />
+                      {hasActiveSubscription ? (
+                        <Plus className="w-5 h-5" />
+                      ) : (
+                        <Lock className="w-5 h-5" />
+                      )}
                     </div>
                     <div className="mt-3 text-sm font-bold text-[#0b0f17]">
-                      Add Admin Console — Slot {quota.used + idx + 1} of{" "}
-                      {quota.limit}
+                      {hasActiveSubscription
+                        ? `Add Admin Console — Slot ${quota.used + idx + 1} of ${quota.limit}`
+                        : "Subscribe to Unlock Domain Slot"}
                     </div>
                     <p className="mt-1 text-xs text-slate-500 max-w-xs">
                       Register a hostname to protect against unusual IP
@@ -949,17 +1123,12 @@ export function DashboardClient({
       <SnippetModal
         domain={snippetDomain}
         onClose={() => setSnippetDomain(null)}
-      />
-
-      <VerifyDomainModal
-        domain={verifyDomain}
-        onClose={() => setVerifyDomain(null)}
-        onVerified={(updated) => {
+        onKeyRotated={(updated) => {
           setDomains((prev) =>
             prev.map((d) => (d.id === updated.id ? updated : d))
           );
-          setVerifyDomain(updated);
-          showToast(`${updated.hostname} ownership verified.`);
+          setSnippetDomain(updated);
+          showToast(`Generated new API key for ${updated.hostname}.`);
         }}
       />
     </div>

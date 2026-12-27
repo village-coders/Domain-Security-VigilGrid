@@ -13,8 +13,8 @@ const FAQ_ITEMS = [
     a: "Each domain receives dedicated perimeter isolation, its own revocable API key, independent sensitivity rules (Balanced, Strict, or Paranoid), and a separate alert stream so security teams can manage production, admin, and staging surfaces cleanly.",
   },
   {
-    q: "How do I verify ownership of my domains?",
-    a: "Every domain you add can be verified in seconds using either a DNS TXT record (_accessguard.yourdomain.com) or an HTML <meta name=\"accessguard-verification\"> tag in your site's <head>.",
+    q: "Can I rotate or generate a new API key if one is leaked?",
+    a: "Yes. Click the rotate icon on any domain card or Generate New Key inside the Integrate modal to immediately issue a fresh ag_live key and revoke the previous one.",
   },
   {
     q: "Does AccessGuard ever see my users' passwords or session tokens?",

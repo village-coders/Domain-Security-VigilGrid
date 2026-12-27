@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Domain, DomainEnvironment, DomainSensitivity } from "@/models/Domain";
+import { Subscription } from "@/models/Subscription";
 import {
   MAX_DOMAINS_PER_USER,
   generateDomainApiKey,
@@ -100,6 +101,24 @@ export async function POST(request: NextRequest) {
       : "strict";
 
     await connectToDatabase();
+
+    // Require an active Monthly or Yearly subscription before adding a domain
+    const activeSubscription = await Subscription.findOne({
+      userId: session.userId,
+      status: "active",
+      currentPeriodEnd: { $gt: new Date() },
+    }).lean();
+
+    if (!activeSubscription) {
+      return NextResponse.json(
+        {
+          error:
+            "An active Monthly or Yearly subscription is required before adding a domain. Visit Payment Methods to subscribe.",
+          code: "SUBSCRIPTION_REQUIRED",
+        },
+        { status: 402 }
+      );
+    }
 
     // Strictly enforce maximum of 4 domains per account
     const currentCount = await Domain.countDocuments({ userId: session.userId });

@@ -5,8 +5,12 @@ export interface IUser extends Document {
   email: string;
   organization: string;
   passwordHash: string;
+  paypalCustomerId?: string;
+  resetPasswordTokenHash?: string | null;
+  resetPasswordExpiresAt?: Date | null;
   lastLoginIp?: string;
   lastLoginAt?: Date;
+  lastActiveAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -38,12 +42,29 @@ const UserSchema = new Schema<IUser>(
       type: String,
       required: true,
     },
+    paypalCustomerId: {
+      type: String,
+      default: "",
+    },
+    resetPasswordTokenHash: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    resetPasswordExpiresAt: {
+      type: Date,
+      default: null,
+    },
     lastLoginIp: {
       type: String,
       default: "",
     },
     lastLoginAt: {
       type: Date,
+    },
+    lastActiveAt: {
+      type: Date,
+      index: true,
     },
   },
   {

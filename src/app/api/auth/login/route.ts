@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
+import { AdminNotification } from "@/models/AdminNotification";
 import { attachSessionCookie, signSessionToken } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
@@ -40,9 +41,22 @@ export async function POST(request: NextRequest) {
       request.headers.get("x-real-ip") ||
       "127.0.0.1";
 
+    const now = new Date();
     user.lastLoginIp = ip;
-    user.lastLoginAt = new Date();
+    user.lastLoginAt = now;
+    user.lastActiveAt = now;
     await user.save();
+
+    // Notify admin of user login
+    await AdminNotification.create({
+      type: "user_login",
+      userId: user._id,
+      userName: user.name,
+      userEmail: user.email,
+      ipAddress: ip,
+      userAgent: (request.headers.get("user-agent") || "").slice(0, 120),
+      read: false,
+    }).catch(() => {});
 
     const token = await signSessionToken({
       userId: user._id.toString(),

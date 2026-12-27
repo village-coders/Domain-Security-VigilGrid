@@ -19,11 +19,18 @@ function getJwtSecret(): Uint8Array {
   );
 }
 
+export interface ImpersonatorInfo {
+  userId: string;
+  email: string;
+  name: string;
+}
+
 export interface SessionPayload {
   userId: string;
   email: string;
   name: string;
   organization?: string;
+  impersonatedBy?: ImpersonatorInfo | null;
 }
 
 export async function signSessionToken(payload: SessionPayload): Promise<string> {
@@ -31,6 +38,7 @@ export async function signSessionToken(payload: SessionPayload): Promise<string>
     email: payload.email,
     name: payload.name,
     organization: payload.organization || "",
+    impersonatedBy: payload.impersonatedBy || null,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.userId)
@@ -47,12 +55,26 @@ export async function verifySessionToken(
     if (!payload.sub || typeof payload.email !== "string" || typeof payload.name !== "string") {
       return null;
     }
+    const rawImp = payload.impersonatedBy as Record<string, unknown> | null | undefined;
+    const impersonatedBy: ImpersonatorInfo | null =
+      rawImp &&
+      typeof rawImp.userId === "string" &&
+      typeof rawImp.email === "string" &&
+      typeof rawImp.name === "string"
+        ? {
+            userId: rawImp.userId,
+            email: rawImp.email,
+            name: rawImp.name,
+          }
+        : null;
+
     return {
       userId: payload.sub,
       email: payload.email,
       name: payload.name,
       organization:
         typeof payload.organization === "string" ? payload.organization : "",
+      impersonatedBy,
     };
   } catch {
     return null;

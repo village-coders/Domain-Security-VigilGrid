@@ -48,3 +48,27 @@ export interface QuotaInfo {
   limit: number;
   remaining: number;
 }
+
+export interface PaymentMethodItem {
+  id: string;
+  brand: string;
+  last4: string;
+  expiry: string;
+  cardholderName: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+export interface SubscriptionInfo {
+  id: string;
+  planName: string;
+  billingCycle: "monthly" | "yearly";
+  amount: number;
+  currency: string;
+  status: "active" | "past_due" | "canceled";
+  autoRenew: boolean;
+  currentPeriodStart: string;
+  currentPeriodEnd: string;
+  nextBillingDate: string;
+  isActive: boolean;
+}
