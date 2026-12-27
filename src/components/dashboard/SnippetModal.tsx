@@ -11,6 +11,7 @@ import {
   Loader2,
 } from "lucide-react";
 import type { DomainItem } from "@/types/dashboard";
+import { getPublicIngestEndpoint } from "@/lib/api-url";
 
 interface SnippetModalProps {
   domain: DomainItem | null;
@@ -30,14 +31,11 @@ export function SnippetModal({
 
   if (!domain) return null;
 
-  const origin =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : "http://localhost:3000";
+  const ingestUrl = getPublicIngestEndpoint();
 
   const snippet = `// Send login telemetry from ${domain.hostname} on every authentication
 // City, country, and ISP are automatically resolved from ipAddress
-await fetch("${origin}/api/ingest/login", {
+await fetch("${ingestUrl}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",

@@ -16,13 +16,16 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import { getPublicIngestEndpoint } from "@/lib/api-url";
+
 interface DocsClientProps {
   isAuthenticated: boolean;
 }
 
-const CODE_EXAMPLES = {
-  nextjs: `// app/api/auth/login/route.ts (Next.js App Router)
-const verdict = await fetch("${"https://your-accessguard-host"}/api/ingest/login", {
+function buildCodeExamples(ingestUrl: string) {
+  return {
+    nextjs: `// app/api/auth/login/route.ts (Next.js App Router)
+const verdict = await fetch("${ingestUrl}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -38,11 +41,11 @@ const verdict = await fetch("${"https://your-accessguard-host"}/api/ingest/login
 if (verdict.severity === "critical") {
   // Trigger step-up MFA or block session
 }`,
-  express: `// Express / Node.js login handler
+    express: `// Express / Node.js login handler
 app.post("/login", async (req, res) => {
   // 1. Verify user password first
   // 2. Report login telemetry to AccessGuard
-  const response = await fetch("https://your-accessguard-host/api/ingest/login", {
+  const response = await fetch("${ingestUrl}", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -57,11 +60,11 @@ app.post("/login", async (req, res) => {
   const verdict = await response.json();
   res.json({ ok: true, riskScore: verdict.riskScore });
 });`,
-  python: `# FastAPI / Django — post-login telemetry hook
+    python: `# FastAPI / Django — post-login telemetry hook
 import os, requests
 
 res = requests.post(
-    "https://your-accessguard-host/api/ingest/login",
+    "${ingestUrl}",
     headers={"x-api-key": os.environ["ACCESSGUARD_API_KEY"]},
     json={
         "accountEmail": user.email,
@@ -71,9 +74,9 @@ res = requests.post(
     timeout=3,
 )
 verdict = res.json()`,
-  php: `<?php
+    php: `<?php
 // Laravel / PHP — post-login webhook
-$ch = curl_init("https://your-accessguard-host/api/ingest/login");
+$ch = curl_init("${ingestUrl}");
 curl_setopt_array($ch, [
   CURLOPT_POST => true,
   CURLOPT_RETURNTRANSFER => true,
@@ -88,7 +91,7 @@ curl_setopt_array($ch, [
   ]),
 ]);
 $verdict = json_decode(curl_exec($ch), true);`,
-  curl: `curl -X POST https://your-accessguard-host/api/ingest/login \\
+    curl: `curl -X POST ${ingestUrl} \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: ag_live_your_domain_api_key" \\
   -d '{
@@ -96,9 +99,10 @@ $verdict = json_decode(curl_exec($ch), true);`,
     "ipAddress": "185.220.101.47",
     "device": "Linux x86_64 · Firefox 132"
   }'`,
-};
+  };
+}
 
-type LangKey = keyof typeof CODE_EXAMPLES;
+type LangKey = keyof ReturnType<typeof buildCodeExamples>;
 
 const SECTIONS = [
   { id: "quickstart", label: "Quickstart", icon: BookOpen },
@@ -111,6 +115,8 @@ const SECTIONS = [
 export function DocsClient({ isAuthenticated }: DocsClientProps) {
   const [lang, setLang] = useState<LangKey>("nextjs");
   const [copied, setCopied] = useState(false);
+  const ingestUrl = getPublicIngestEndpoint("https://api.yourdomain.com");
+  const CODE_EXAMPLES = buildCodeExamples(ingestUrl);
 
   // Live API Tester state
   const [apiKey, setApiKey] = useState("");
