@@ -122,7 +122,20 @@ export function SiteFooter() {
             © {new Date().getFullYear()} ACCESSGUARD DOMAIN SECURITY. ALL RIGHTS
             RESERVED.
           </span>
-          <span>ZERO-TRUST DOMAIN SECURITY</span>
+          <div className="flex items-center gap-5">
+            <Link
+              href="/privacy"
+              className="hover:text-emerald-700 transition-colors"
+            >
+              PRIVACY POLICY
+            </Link>
+            <Link
+              href="/terms"
+              className="hover:text-emerald-700 transition-colors"
+            >
+              TERMS &amp; CONDITIONS
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

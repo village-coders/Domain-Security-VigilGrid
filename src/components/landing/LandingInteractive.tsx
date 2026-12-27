@@ -20,6 +20,7 @@ import {
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { PricingSection } from "@/components/site/PricingSection";
+import { TermsBottomBanner } from "@/components/site/TermsBottomBanner";
 import { ParticleField } from "@/components/ParticleField";
 import type { PlanTierKey, TierPlanBundle } from "@/lib/billing-plans";
 
@@ -1085,6 +1086,7 @@ export function LandingInteractive({
       </section>
 
       <SiteFooter />
+      <TermsBottomBanner />
     </div>
   );
 }

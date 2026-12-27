@@ -185,10 +185,10 @@ export function DocsClient({ isAuthenticated }: DocsClientProps) {
   }
 
   return (
-    <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-12 lg:py-16 grid lg:grid-cols-12 gap-10">
-      {/* Left Sticky Documentation Sidebar */}
-      <aside className="lg:col-span-3">
-        <div className="lg:sticky lg:top-24 space-y-6">
+    <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-12 lg:py-16 grid lg:grid-cols-12 gap-10 items-start">
+      {/* Left Static/Sticky Documentation Sidebar */}
+      <aside className="lg:col-span-3 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+        <div className="space-y-6">
           <div>
             <div className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-emerald-700 mb-3">
               DOCUMENTATION

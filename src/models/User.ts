@@ -12,6 +12,9 @@ export interface IUser extends Document {
   twoFactorSecret?: string;
   twoFactorTempSecret?: string;
   loginEmailAlerts: boolean;
+  termsAccepted: boolean;
+  termsAcceptedAt?: Date | null;
+  termsVersion?: string;
   paypalCustomerId?: string;
   resetPasswordTokenHash?: string | null;
   resetPasswordExpiresAt?: Date | null;
@@ -77,6 +80,18 @@ const UserSchema = new Schema<IUser>(
     loginEmailAlerts: {
       type: Boolean,
       default: true,
+    },
+    termsAccepted: {
+      type: Boolean,
+      default: false,
+    },
+    termsAcceptedAt: {
+      type: Date,
+      default: null,
+    },
+    termsVersion: {
+      type: String,
+      default: "",
     },
     paypalCustomerId: {
       type: String,
