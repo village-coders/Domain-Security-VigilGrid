@@ -30,6 +30,14 @@ export async function getLiveBillingSettings() {
         doc?.yearlyPrice ??
         DEFAULT_TIER_PRICING.pro.yearlyPrice,
     },
+    business: {
+      monthlyPrice:
+        doc?.tiers?.business?.monthlyPrice ??
+        DEFAULT_TIER_PRICING.business.monthlyPrice,
+      yearlyPrice:
+        doc?.tiers?.business?.yearlyPrice ??
+        DEFAULT_TIER_PRICING.business.yearlyPrice,
+    },
     enterprise: {
       monthlyPrice:
         doc?.tiers?.enterprise?.monthlyPrice ??

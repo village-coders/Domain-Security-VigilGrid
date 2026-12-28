@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
 
 export type BillingCycle = "monthly" | "yearly";
-export type SubscriptionTier = "starter" | "pro" | "enterprise";
+export type SubscriptionTier = "starter" | "pro" | "business" | "enterprise";
 export type SubscriptionStatus = "active" | "past_due" | "canceled";
 
 export interface ISubscription extends Document {
@@ -33,7 +33,7 @@ const SubscriptionSchema = new Schema<ISubscription>(
     },
     planTier: {
       type: String,
-      enum: ["starter", "pro", "enterprise"],
+      enum: ["starter", "pro", "business", "enterprise"],
       default: "pro",
     },
     planName: {

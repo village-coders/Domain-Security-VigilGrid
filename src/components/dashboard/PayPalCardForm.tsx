@@ -38,7 +38,7 @@ declare global {
 
 interface PayPalCardFormProps {
   mode: "subscribe" | "vault_only";
-  planTier?: "starter" | "pro" | "enterprise";
+  planTier?: "starter" | "pro" | "business" | "enterprise";
   billingCycle?: "monthly" | "yearly";
   submitLabel: string;
   onSuccess: (result: {

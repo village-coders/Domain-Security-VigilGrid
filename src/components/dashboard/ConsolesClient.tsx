@@ -663,8 +663,8 @@ export function ConsolesClient({
                   Add Your First Admin Console
                 </div>
                 <p className="mt-1 text-xs text-slate-500 max-w-xs">
-                  Choose a Starter (1 slot), Pro (4 slots), or Enterprise (6
-                  slots) package to get started.
+                  Choose a Starter (1 slot), Pro (2 slots), Business (4 slots),
+                  or Enterprise (6 slots) package to get started.
                 </p>
               </button>
             )}

@@ -95,7 +95,7 @@ export function SubscribePlanModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
       <div
         className={`w-full ${
-          step === "plans" ? "max-w-4xl" : "max-w-md"
+          step === "plans" ? "max-w-5xl" : "max-w-md"
         } rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl my-auto transition-all`}
       >
         {/* Header */}
@@ -191,8 +191,8 @@ export function SubscribePlanModal({
                 </div>
               </div>
 
-              {/* 3 Plan Cards */}
-              <div className="grid md:grid-cols-3 gap-4">
+              {/* 4 Plan Cards */}
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {PLAN_TIER_ORDER.map((tierKey) => {
                   const b = tiers[tierKey];
                   const p = b[selectedCycle];

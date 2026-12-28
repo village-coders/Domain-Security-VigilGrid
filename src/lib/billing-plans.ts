@@ -1,11 +1,17 @@
 export type BillingCycleKey = "monthly" | "yearly";
-export type PlanTierKey = "starter" | "pro" | "enterprise";
+export type PlanTierKey = "starter" | "pro" | "business" | "enterprise";
 
-export const PLAN_TIER_ORDER: PlanTierKey[] = ["starter", "pro", "enterprise"];
+export const PLAN_TIER_ORDER: PlanTierKey[] = [
+  "starter",
+  "pro",
+  "business",
+  "enterprise",
+];
 
 export const TIER_SLOT_LIMITS: Record<PlanTierKey, number> = {
   starter: 1,
-  pro: 4,
+  pro: 2,
+  business: 4,
   enterprise: 6,
 };
 
@@ -64,16 +70,20 @@ export interface TierPlanBundle {
 
 export const DEFAULT_TIER_PRICING: TierPricingMap = {
   starter: {
-    monthlyPrice: 19,
-    yearlyPrice: 205, // ~10% off $228
-  },
-  pro: {
     monthlyPrice: 49,
     yearlyPrice: 529, // ~10% off $588
   },
-  enterprise: {
+  pro: {
+    monthlyPrice: 84,
+    yearlyPrice: 907, // ~10% off $1,008
+  },
+  business: {
     monthlyPrice: 129,
     yearlyPrice: 1393, // ~10% off $1,548
+  },
+  enterprise: {
+    monthlyPrice: 160,
+    yearlyPrice: 1728, // ~10% off $1,920
   },
 };
 
@@ -94,13 +104,13 @@ const TIER_METADATA: Record<
   starter: {
     name: "Starter",
     tagline:
-      "Essential domain login defense for lean engineering teams and founders.",
+      "Essential login security and brute-force blocking for a single Admin Console.",
     ctaLabel: "Start with Starter",
     features: [
+      "1 Admin Console slot included",
       "Real-time unrecognized IP & country detection",
       "Impossible-travel geo-velocity alerts",
-      "Automatic server-side IP geolocation",
-      "Per-domain API key generation & rotation",
+      "Per-console failed login block threshold",
       "30-day login telemetry & anomaly log",
       "Standard email security alerts",
     ],
@@ -108,29 +118,45 @@ const TIER_METADATA: Record<
   pro: {
     name: "Pro",
     tagline:
-      "Full-spectrum threat intelligence and rapid triage for security-first teams.",
+      "Complete threat intelligence and rapid triage for growing security teams.",
     badge: "MOST POPULAR",
     highlighted: true,
     ctaLabel: "Deploy Pro",
     features: [
+      "2 Admin Console slots included",
       "Everything in Starter",
       "Balanced, Strict & Paranoid scoring profiles",
       "Tor exit node, VPN & datacenter ASN detection",
       "One-click session revocation & safe-list triage",
       "1-year encrypted audit ledger & PDF/CSV invoices",
+    ],
+  },
+  business: {
+    name: "Business",
+    tagline:
+      "Multi-console perimeter defense and priority alert routing for scaling orgs.",
+    badge: "TEAM SCALE",
+    highlighted: false,
+    ctaLabel: "Deploy Business",
+    features: [
+      "4 Admin Console slots included",
+      "Everything in Pro",
       "Priority webhook & SIEM alert routing",
+      "High-volume ingestion with burst protection",
+      "Dedicated onboarding & priority engineer desk",
+      "Expandable with extra slots (+$19/mo each)",
     ],
   },
   enterprise: {
     name: "Enterprise",
     tagline:
-      "Maximum perimeter visibility and compliance controls for critical admin consoles.",
+      "Maximum perimeter visibility and compliance controls for mission-critical consoles.",
     badge: "FULL SCALE",
     highlighted: false,
     ctaLabel: "Launch Enterprise",
     features: [
-      "Everything in Pro",
-      "High-volume ingestion with burst protection",
+      "6 Admin Console slots included",
+      "Everything in Business",
       "Custom risk-scoring weights & geo-fence policies",
       "Unlimited audit retention & compliance exports",
       "Dedicated security onboarding & uptime SLA",
@@ -140,7 +166,12 @@ const TIER_METADATA: Record<
 };
 
 export function normalizePlanTier(value: unknown): PlanTierKey {
-  if (value === "starter" || value === "pro" || value === "enterprise") {
+  if (
+    value === "starter" ||
+    value === "pro" ||
+    value === "business" ||
+    value === "enterprise"
+  ) {
     return value;
   }
   return "pro";

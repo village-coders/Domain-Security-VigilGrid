@@ -42,6 +42,7 @@ export async function PATCH(request: NextRequest) {
     const nextPricing: TierPricingMap = {
       starter: { ...current.tierPricing.starter },
       pro: { ...current.tierPricing.pro },
+      business: { ...current.tierPricing.business },
       enterprise: { ...current.tierPricing.enterprise },
     };
 

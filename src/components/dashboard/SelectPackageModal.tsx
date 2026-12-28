@@ -60,7 +60,7 @@ export function SelectPackageModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
-      <div className="w-full max-w-4xl rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl my-auto">
+      <div className="w-full max-w-5xl rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl my-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
           <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export function SelectPackageModal({
             </div>
           )}
 
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {PLAN_TIER_ORDER.map((tierKey) => {
               const bundle = tiers[tierKey];
               const active = selectedTier === tierKey;

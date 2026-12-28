@@ -13,6 +13,7 @@ export interface IBillingSettings extends Document {
   tiers?: {
     starter: ITierPriceSubdoc;
     pro: ITierPriceSubdoc;
+    business: ITierPriceSubdoc;
     enterprise: ITierPriceSubdoc;
   };
   currency: string;
@@ -57,6 +58,10 @@ const BillingSettingsSchema = new Schema<IBillingSettings>(
       pro: {
         type: TierPriceSchema,
         default: () => ({ ...DEFAULT_TIER_PRICING.pro }),
+      },
+      business: {
+        type: TierPriceSchema,
+        default: () => ({ ...DEFAULT_TIER_PRICING.business }),
       },
       enterprise: {
         type: TierPriceSchema,

@@ -39,6 +39,7 @@ export async function getUserConsoleQuota(
   } else if (
     userDoc?.selectedPlanTier === "starter" ||
     userDoc?.selectedPlanTier === "pro" ||
+    userDoc?.selectedPlanTier === "business" ||
     userDoc?.selectedPlanTier === "enterprise"
   ) {
     effectiveTier = userDoc.selectedPlanTier;

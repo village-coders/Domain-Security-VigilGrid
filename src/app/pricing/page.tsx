@@ -13,72 +13,91 @@ const COMPARISON_ROWS: Array<{
   feature: string;
   starter: string | boolean;
   pro: string | boolean;
+  business: string | boolean;
   enterprise: string | boolean;
 }> = [
+  {
+    feature: "Admin Console Slots Included",
+    starter: "1 Slot",
+    pro: "2 Slots",
+    business: "4 Slots",
+    enterprise: "6 Slots",
+  },
   {
     feature: "Real-Time IP & Country Anomaly Detection",
     starter: true,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
     feature: "Impossible-Travel Geo-Velocity Scoring",
     starter: true,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
-    feature: "Automatic Server-Side IP Geolocation",
+    feature: "Per-Console Wrong-Login Block Threshold",
     starter: true,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
-    feature: "Isolated Per-Domain API Key Rotation",
+    feature: "Isolated Per-Console API Key Rotation",
     starter: true,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
     feature: "Tor Exit, VPN & Cloud ASN Detection",
     starter: false,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
     feature: "Paranoid & Strict Sensitivity Profiles",
     starter: false,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
     feature: "One-Click Session Revocation & Triage",
     starter: false,
     pro: true,
+    business: true,
     enterprise: true,
   },
   {
     feature: "Encrypted Audit Ledger Retention",
     starter: "30 Days",
     pro: "1 Year",
+    business: "2 Years",
     enterprise: "Unlimited",
   },
   {
     feature: "Webhook & SIEM Alert Routing",
     starter: "Email Only",
-    pro: "Priority Webhooks",
+    pro: "Webhooks",
+    business: "Priority SIEM",
     enterprise: "Custom Pipelines",
   },
   {
     feature: "Custom Risk Weights & Geo-Fence Rules",
     starter: false,
     pro: false,
+    business: true,
     enterprise: true,
   },
   {
     feature: "Dedicated Onboarding & SLA Support",
     starter: "Standard",
     pro: "Priority",
+    business: "Priority Desk",
     enterprise: "24/7 Dedicated",
   },
 ];
@@ -148,23 +167,29 @@ export default async function PricingPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[680px]">
+            <table className="w-full text-left border-collapse min-w-[780px]">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 font-mono text-xs uppercase tracking-wider text-slate-500">
-                  <th className="py-4 px-6 w-[46%]">Capability</th>
-                  <th className="py-4 px-5 text-center">
+                  <th className="py-4 px-6 w-[38%]">Capability</th>
+                  <th className="py-4 px-4 text-center">
                     <div className="text-[#0b0f17] font-bold">Starter</div>
                     <div className="text-[11px] text-slate-500 font-normal mt-0.5">
                       ${billing.tiers.starter.monthly.amount}/mo
                     </div>
                   </th>
-                  <th className="py-4 px-5 text-center bg-[#0b0f17] text-white">
+                  <th className="py-4 px-4 text-center bg-[#0b0f17] text-white">
                     <div className="text-[#c8ff2e] font-bold">Pro</div>
                     <div className="text-[11px] text-slate-300 font-normal mt-0.5">
                       ${billing.tiers.pro.monthly.amount}/mo
                     </div>
                   </th>
-                  <th className="py-4 px-5 text-center">
+                  <th className="py-4 px-4 text-center">
+                    <div className="text-[#0b0f17] font-bold">Business</div>
+                    <div className="text-[11px] text-slate-500 font-normal mt-0.5">
+                      ${billing.tiers.business.monthly.amount}/mo
+                    </div>
+                  </th>
+                  <th className="py-4 px-4 text-center">
                     <div className="text-[#0b0f17] font-bold">Enterprise</div>
                     <div className="text-[11px] text-slate-500 font-normal mt-0.5">
                       ${billing.tiers.enterprise.monthly.amount}/mo
@@ -178,13 +203,16 @@ export default async function PricingPage() {
                     <td className="py-4 px-6 font-medium text-[#0b0f17]">
                       {row.feature}
                     </td>
-                    <td className="py-4 px-5 text-center">
+                    <td className="py-4 px-4 text-center">
                       {renderCell(row.starter)}
                     </td>
-                    <td className="py-4 px-5 text-center bg-emerald-50/35">
+                    <td className="py-4 px-4 text-center bg-emerald-50/35">
                       {renderCell(row.pro)}
                     </td>
-                    <td className="py-4 px-5 text-center">
+                    <td className="py-4 px-4 text-center">
+                      {renderCell(row.business)}
+                    </td>
+                    <td className="py-4 px-4 text-center">
                       {renderCell(row.enterprise)}
                     </td>
                   </tr>

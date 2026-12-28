@@ -216,6 +216,10 @@ export function AdminPortalClient({
       monthlyPrice: String(initialPricing.tierPricing.pro.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.pro.yearlyPrice),
     },
+    business: {
+      monthlyPrice: String(initialPricing.tierPricing.business.monthlyPrice),
+      yearlyPrice: String(initialPricing.tierPricing.business.yearlyPrice),
+    },
     enterprise: {
       monthlyPrice: String(initialPricing.tierPricing.enterprise.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.enterprise.yearlyPrice),
@@ -246,6 +250,14 @@ export function AdminPortalClient({
         yearlyPrice:
           Number(tierInputs.pro.yearlyPrice) ||
           initialPricing.tierPricing.pro.yearlyPrice,
+      },
+      business: {
+        monthlyPrice:
+          Number(tierInputs.business.monthlyPrice) ||
+          initialPricing.tierPricing.business.monthlyPrice,
+        yearlyPrice:
+          Number(tierInputs.business.yearlyPrice) ||
+          initialPricing.tierPricing.business.yearlyPrice,
       },
       enterprise: {
         monthlyPrice:
@@ -384,6 +396,10 @@ export function AdminPortalClient({
             pro: {
               monthlyPrice: Number(tierInputs.pro.monthlyPrice),
               yearlyPrice: Number(tierInputs.pro.yearlyPrice),
+            },
+            business: {
+              monthlyPrice: Number(tierInputs.business.monthlyPrice),
+              yearlyPrice: Number(tierInputs.business.yearlyPrice),
             },
             enterprise: {
               monthlyPrice: Number(tierInputs.enterprise.monthlyPrice),
@@ -1285,7 +1301,7 @@ export function AdminPortalClient({
                     ) : (
                       <>
                         <Save className="w-4 h-4" />
-                        Save All 3 Plans
+                        Save All 4 Plans
                       </>
                     )}
                   </button>
@@ -1298,7 +1314,7 @@ export function AdminPortalClient({
                   </div>
                 )}
 
-                <div className="grid lg:grid-cols-3 gap-5">
+                <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
                   {PLAN_TIER_ORDER.map((tierKey) => {
                     const bundle = previewTiers[tierKey];
                     const inputs = tierInputs[tierKey];

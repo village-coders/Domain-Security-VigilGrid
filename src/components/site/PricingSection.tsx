@@ -99,8 +99,8 @@ export function PricingSection({
           </div>
         </div>
 
-        {/* 3 Plan Cards */}
-        <div className="grid lg:grid-cols-3 gap-6 items-stretch">
+        {/* 4 Plan Cards */}
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
           {PLAN_TIER_ORDER.map((tierKey) => {
             const bundle = tiers[tierKey];
             const plan = bundle[cycle];

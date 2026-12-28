@@ -123,6 +123,10 @@ export function AdminClient({
       monthlyPrice: String(initialPricing.tierPricing.pro.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.pro.yearlyPrice),
     },
+    business: {
+      monthlyPrice: String(initialPricing.tierPricing.business.monthlyPrice),
+      yearlyPrice: String(initialPricing.tierPricing.business.yearlyPrice),
+    },
     enterprise: {
       monthlyPrice: String(initialPricing.tierPricing.enterprise.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.enterprise.yearlyPrice),
@@ -169,6 +173,14 @@ export function AdminClient({
         yearlyPrice:
           Number(tierInputs.pro.yearlyPrice) ||
           initialPricing.tierPricing.pro.yearlyPrice,
+      },
+      business: {
+        monthlyPrice:
+          Number(tierInputs.business.monthlyPrice) ||
+          initialPricing.tierPricing.business.monthlyPrice,
+        yearlyPrice:
+          Number(tierInputs.business.yearlyPrice) ||
+          initialPricing.tierPricing.business.yearlyPrice,
       },
       enterprise: {
         monthlyPrice:
@@ -276,6 +288,10 @@ export function AdminClient({
             monthlyPrice: Number(tierInputs.pro.monthlyPrice),
             yearlyPrice: Number(tierInputs.pro.yearlyPrice),
           },
+          business: {
+            monthlyPrice: Number(tierInputs.business.monthlyPrice),
+            yearlyPrice: Number(tierInputs.business.yearlyPrice),
+          },
           enterprise: {
             monthlyPrice: Number(tierInputs.enterprise.monthlyPrice),
             yearlyPrice: Number(tierInputs.enterprise.yearlyPrice),
@@ -305,6 +321,10 @@ export function AdminClient({
           pro: {
             monthlyPrice: String(data.tierPricing.pro.monthlyPrice),
             yearlyPrice: String(data.tierPricing.pro.yearlyPrice),
+          },
+          business: {
+            monthlyPrice: String(data.tierPricing.business.monthlyPrice),
+            yearlyPrice: String(data.tierPricing.business.yearlyPrice),
           },
           enterprise: {
             monthlyPrice: String(data.tierPricing.enterprise.monthlyPrice),

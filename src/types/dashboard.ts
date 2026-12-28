@@ -51,7 +51,7 @@ export interface QuotaInfo {
   remaining: number;
   baseSlots?: number;
   extraSlots?: number;
-  selectedPlanTier?: "starter" | "pro" | "enterprise" | null;
+  selectedPlanTier?: "starter" | "pro" | "business" | "enterprise" | null;
 }
 
 export interface PaymentMethodItem {
@@ -66,7 +66,7 @@ export interface PaymentMethodItem {
 
 export interface SubscriptionInfo {
   id: string;
-  planTier?: "starter" | "pro" | "enterprise";
+  planTier?: "starter" | "pro" | "business" | "enterprise";
   planName: string;
   billingCycle: "monthly" | "yearly";
   amount: number;
