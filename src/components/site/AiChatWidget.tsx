@@ -314,7 +314,7 @@ export function AiChatWidget({ user }: AiChatWidgetProps) {
                   required
                   value={hEmail}
                   onChange={(e) => setHEmail(e.target.value)}
-                  placeholder="Work Email"
+                  placeholder="admin@example.com"
                   className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
                 />
               </div>

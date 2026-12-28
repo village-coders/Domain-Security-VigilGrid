@@ -151,7 +151,7 @@ export function AddDomainModal({
               required
               value={hostname}
               onChange={(e) => setHostname(e.target.value)}
-              placeholder="e.g. admin.yourcompany.com"
+              placeholder="e.g. admin.example.com"
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-mono text-sm text-[#0b0f17] placeholder-slate-400 focus:border-[#0b0f17] focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
             <p className="text-[11px] text-slate-500">

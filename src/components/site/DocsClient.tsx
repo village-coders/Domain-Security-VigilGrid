@@ -471,6 +471,7 @@ export function DocsClient({ isAuthenticated }: DocsClientProps) {
                   required
                   value={accountEmail}
                   onChange={(e) => setAccountEmail(e.target.value)}
+                  placeholder="admin@example.com"
                   className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-xs text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
                 />
               </div>
