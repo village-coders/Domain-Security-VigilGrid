@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ScrollReveal } from "@/components/site/ScrollReveal";
 import {
   BillingCycleKey,
   PLAN_TIER_ORDER,
@@ -43,7 +44,7 @@ export function PricingSection({
               SUBSCRIPTION PLANS
             </div>
             <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17] leading-[1.06]">
-              Transparent security plans built for every stage.
+              Security plans built for every stage.
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Choose the protection tier that matches your infrastructure. Switch
@@ -101,7 +102,7 @@ export function PricingSection({
 
         {/* 4 Plan Cards */}
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-          {PLAN_TIER_ORDER.map((tierKey) => {
+          {PLAN_TIER_ORDER.map((tierKey, idx) => {
             const bundle = tiers[tierKey];
             const plan = bundle[cycle];
             const isHighlighted = Boolean(bundle.highlighted);
@@ -110,14 +111,19 @@ export function PricingSection({
               : `/signup?plan=${tierKey}&cycle=${cycle}`;
 
             return (
-              <div
+              <ScrollReveal
                 key={tierKey}
-                className={`rounded-2xl border p-7 sm:p-8 flex flex-col justify-between transition-all ${
-                  isHighlighted
-                    ? "border-[#0b0f17] bg-[#0b0f17] text-white shadow-xl lg:-translate-y-1"
-                    : "border-slate-200 bg-white text-[#0b0f17] shadow-xs hover:border-slate-400"
-                }`}
+                direction="up"
+                delayMs={idx * 90}
+                className="flex"
               >
+                <div
+                  className={`w-full rounded-2xl border p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${
+                    isHighlighted
+                      ? "border-[#0b0f17] bg-[#0b0f17] text-white shadow-xl lg:-translate-y-1"
+                      : "border-slate-200 bg-white text-[#0b0f17] shadow-xs hover:border-slate-400 hover:shadow-md"
+                  }`}
+                >
                 <div className="space-y-6">
                   {/* Top Title + Badge */}
                   <div className="space-y-2.5">
@@ -252,6 +258,7 @@ export function PricingSection({
                   </Link>
                 </div>
               </div>
+              </ScrollReveal>
             );
           })}
         </div>

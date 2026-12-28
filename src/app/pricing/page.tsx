@@ -217,6 +217,31 @@ export default async function PricingPage() {
                     </td>
                   </tr>
                 ))}
+                <tr className="bg-slate-50/90 border-t border-slate-200">
+                  <td className="py-4 px-6 text-xs font-mono font-bold uppercase text-slate-500">
+                    Add Extra Admin Console Slots Anytime (+$19/mo)
+                  </td>
+                  {(["starter", "pro", "business", "enterprise"] as const).map(
+                    (tierKey) => (
+                      <td key={tierKey} className="py-4 px-4 text-center">
+                        <Link
+                          href={
+                            isAuthenticated
+                              ? `/dashboard/api-keys?plan=${tierKey}&cycle=monthly&checkout=1`
+                              : `/signup?plan=${tierKey}&cycle=monthly`
+                          }
+                          className={`inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-[11px] font-mono font-bold uppercase transition-colors ${
+                            tierKey === "pro"
+                              ? "bg-[#0b0f17] text-[#c8ff2e] hover:bg-emerald-700 hover:text-white"
+                              : "border border-slate-300 bg-white text-[#0b0f17] hover:border-[#0b0f17]"
+                          }`}
+                        >
+                          Choose {billing.tiers[tierKey].name}
+                        </Link>
+                      </td>
+                    )
+                  )}
+                </tr>
               </tbody>
             </table>
           </div>

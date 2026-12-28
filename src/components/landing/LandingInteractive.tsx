@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -21,6 +21,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { PricingSection } from "@/components/site/PricingSection";
 import { TermsBottomBanner } from "@/components/site/TermsBottomBanner";
+import { ScrollReveal } from "@/components/site/ScrollReveal";
 import { ParticleField } from "@/components/ParticleField";
 import type { PlanTierKey, TierPlanBundle } from "@/lib/billing-plans";
 
@@ -122,7 +123,16 @@ export function LandingInteractive({
   tiers,
 }: LandingInteractiveProps) {
   const [activeScenarioIdx, setActiveScenarioIdx] = useState(0);
+  const [radarPaused, setRadarPaused] = useState(false);
   const scenario = SCENARIOS[activeScenarioIdx];
+
+  useEffect(() => {
+    if (radarPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveScenarioIdx((prev) => (prev + 1) % SCENARIOS.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [radarPaused]);
 
   const midX = (scenario.originCoords.x + scenario.rogueCoords.x) / 2;
   const midY = Math.min(scenario.originCoords.y, scenario.rogueCoords.y) - 52;
@@ -155,7 +165,7 @@ export function LandingInteractive({
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl xl:text-[58px] font-bold tracking-[-0.03em] leading-[1.03] text-[#0b0f17]">
+              <h1 className="animate-hero-1 text-4xl sm:text-5xl xl:text-[58px] font-bold tracking-[-0.03em] leading-[1.03] text-[#0b0f17]">
                 Every rogue IP.
                 <br />
                 Every foreign login.
@@ -163,14 +173,14 @@ export function LandingInteractive({
                 <span className="text-red-600">Caught in transit.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              <p className="animate-hero-2 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
                 AccessGuard is a dedicated domain security platform. Connect
                 your critical domains and expose unusual IP addresses,
                 unexpected countries, and impossible-travel logins before
                 hijacked sessions touch your infrastructure.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="animate-hero-3 flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href={isAuthenticated ? "/dashboard" : "/signup"}
                   className="inline-flex items-center gap-2.5 bg-[#0b0f17] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-[0.14em] hover:bg-emerald-700 transition-all shadow-sm"
@@ -238,7 +248,10 @@ export function LandingInteractive({
                   <button
                     key={sc.id}
                     type="button"
-                    onClick={() => setActiveScenarioIdx(idx)}
+                    onClick={() => {
+                      setRadarPaused(true);
+                      setActiveScenarioIdx(idx);
+                    }}
                     className={`px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                       activeScenarioIdx === idx
                         ? "bg-[#0b0f17] text-white font-bold"
@@ -483,22 +496,25 @@ export function LandingInteractive({
 
       {/* MULTI-PAGE EXPLORATION HUB */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div>
-            <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
-              ARCHITECTURE MODULES
+        <ScrollReveal direction="up">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
+                ARCHITECTURE MODULES
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17]">
+                Built for precision domain defense.
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17]">
-              Built for precision domain defense.
-            </h2>
+            <p className="text-sm text-slate-600 max-w-md leading-relaxed">
+              Explore dedicated breakdowns of our multi-domain perimeter engine,
+              developer webhook integrations, and zero-trust security guarantees.
+            </p>
           </div>
-          <p className="text-sm text-slate-600 max-w-md leading-relaxed">
-            Explore dedicated breakdowns of our multi-domain perimeter engine,
-            developer webhook integrations, and zero-trust security guarantees.
-          </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <ScrollReveal direction="up" delayMs={120}>
+          <div className="grid lg:grid-cols-3 gap-6">
           {/* Card 1 -> /platform */}
           <Link
             href="/platform"
@@ -692,31 +708,37 @@ export function LandingInteractive({
               Read Security Specs →
             </div>
           </Link>
-        </div>
+          </div>
+        </ScrollReveal>
       </section>
 
       {/* ANATOMY OF AN INTERCEPT — 38MS LIFECYCLE */}
-      <section className="border-y border-slate-200 bg-[#f6f8fa]">
+      <section className="border-y border-slate-200 bg-[#f6f8fa] overflow-hidden">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
-                <Clock className="w-3.5 h-3.5" />
-                ANATOMY OF AN INTERCEPT
+          <ScrollReveal direction="up">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-3">
+                  <Clock className="w-3.5 h-3.5" />
+                  ANATOMY OF AN INTERCEPT
+                </div>
+                <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17] leading-[1.06]">
+                  What happens in 38 milliseconds.
+                </h2>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#0b0f17] leading-[1.06]">
-                What happens in 38 milliseconds.
-              </h2>
+              <p className="text-sm text-slate-600 max-w-md leading-relaxed">
+                From the moment a user submits credentials on your domain to the
+                instant an impossible-travel alert reaches your console—every step
+                runs automatically with zero manual overhead.
+              </p>
             </div>
-            <p className="text-sm text-slate-600 max-w-md leading-relaxed">
-              From the moment a user submits credentials on your domain to the
-              instant an impossible-travel alert reaches your console—every step
-              runs automatically with zero manual overhead.
-            </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="relative">
-            <div className="hidden lg:block absolute top-11 left-0 right-0 h-px bg-gradient-to-r from-emerald-500/60 via-slate-300 to-red-500/60" />
+          <ScrollReveal direction="up" delayMs={120}>
+            <div className="relative">
+              <div className="hidden lg:block absolute top-11 left-0 right-0 h-px bg-gradient-to-r from-emerald-500/60 via-slate-300 to-red-500/60 overflow-hidden">
+                <div className="w-1/3 h-full bg-gradient-to-r from-transparent via-emerald-600 to-transparent animate-scan-beam" />
+              </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
               {[
@@ -775,13 +797,14 @@ export function LandingInteractive({
               ))}
             </div>
           </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* HIGH-STAKES LOGIN SURFACES & POSTURE SHOWCASE */}
-      <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-slate-200">
+      <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 border-b border-slate-200 overflow-hidden">
         <div className="grid lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7 space-y-8">
+          <ScrollReveal direction="left" className="lg:col-span-7 space-y-8">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700">
                 <Globe2 className="w-3.5 h-3.5" />
@@ -845,10 +868,14 @@ export function LandingInteractive({
                 </div>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right High-Contrast Dark Posture Panel */}
-          <div className="lg:col-span-5 border border-slate-900 bg-[#0b0f17] text-white p-6 sm:p-8 space-y-6 shadow-xl">
+          <ScrollReveal
+            direction="right"
+            delayMs={120}
+            className="lg:col-span-5 border border-slate-900 bg-[#0b0f17] text-white p-6 sm:p-8 space-y-6 shadow-xl"
+          >
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">
               <div className="flex items-center gap-2 text-xs font-mono text-white">
                 <Activity className="w-4 h-4 text-[#c8ff2e]" />
@@ -914,14 +941,15 @@ export function LandingInteractive({
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* THREATS ACCESSGUARD EXPOSES */}
-      <section className="bg-[#f6f8fa] border-b border-slate-200">
+      <section className="bg-[#f6f8fa] border-b border-slate-200 overflow-hidden">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <ScrollReveal direction="up">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-red-600 mb-3">
                 <ShieldAlert className="w-3.5 h-3.5" />
@@ -937,6 +965,7 @@ export function LandingInteractive({
               stolen access never goes unnoticed.
             </p>
           </div>
+          </ScrollReveal>
 
           <div className="grid md:grid-cols-2 gap-5">
             {[
@@ -972,11 +1001,13 @@ export function LandingInteractive({
                 action:
                   "Paranoid sensitivity scales every deviation by 1.3× so operators can mark safe or flag for revocation immediately.",
               },
-            ].map((item) => (
-              <div
+            ].map((item, idx) => (
+              <ScrollReveal
                 key={item.code}
-                className="border border-slate-200 bg-white p-6 sm:p-7 flex flex-col justify-between gap-5 hover:border-[#0b0f17] transition-colors shadow-xs"
+                direction={idx % 2 === 0 ? "left" : "right"}
+                delayMs={(idx % 2) * 100}
               >
+                <div className="h-full border border-slate-200 bg-white p-6 sm:p-7 flex flex-col justify-between gap-5 hover:border-[#0b0f17] hover:-translate-y-1 hover:shadow-md transition-all duration-300 shadow-xs">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3 font-mono text-[10px]">
                     <span className="text-red-600 font-bold tracking-wider">
@@ -998,6 +1029,7 @@ export function LandingInteractive({
                   → {item.action}
                 </div>
               </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -1012,7 +1044,8 @@ export function LandingInteractive({
 
       {/* ENGINEERING GUARANTEES STRIP */}
       <section className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-16">
-        <div className="grid md:grid-cols-3 border border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200 bg-white shadow-xs">
+        <ScrollReveal direction="up">
+          <div className="grid md:grid-cols-3 border border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200 bg-white shadow-xs">
           {[
             {
               icon: Cpu,
@@ -1045,11 +1078,13 @@ export function LandingInteractive({
             </div>
           ))}
         </div>
+        </ScrollReveal>
       </section>
 
       {/* INVERTED HIGH-CONTRAST DARK EDITORIAL CTA */}
-      <section className="bg-[#0b0f17] text-white">
-        <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 lg:py-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+      <section className="bg-[#0b0f17] text-white overflow-hidden">
+        <ScrollReveal direction="scale">
+          <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-20 lg:py-24 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#c8ff2e]">
               <span className="w-2 h-2 bg-[#ff4d2e]" />
@@ -1083,6 +1118,7 @@ export function LandingInteractive({
             )}
           </div>
         </div>
+        </ScrollReveal>
       </section>
 
       <SiteFooter />

@@ -35,16 +35,17 @@ const verdict = await fetch("${ingestUrl}", {
     accountEmail: user.email,
     ipAddress: request.headers.get("x-forwarded-for") ?? "0.0.0.0",
     device: request.headers.get("user-agent") ?? "Unknown",
+    outcome: passwordValid ? "success" : "failed",
   }),
 }).then((r) => r.json());
 
-if (verdict.severity === "critical") {
-  // Trigger step-up MFA or block session
+if (verdict.blocked || verdict.severity === "critical") {
+  // Block user/IP or trigger step-up MFA
 }`,
     express: `// Express / Node.js login handler
 app.post("/login", async (req, res) => {
-  // 1. Verify user password first
-  // 2. Report login telemetry to AccessGuard
+  // 1. Check user credentials
+  // 2. Report login attempt to AccessGuard
   const response = await fetch("${ingestUrl}", {
     method: "POST",
     headers: {
@@ -55,12 +56,14 @@ app.post("/login", async (req, res) => {
       accountEmail: req.body.email,
       ipAddress: req.ip,
       device: req.get("user-agent"),
+      outcome: passwordValid ? "success" : "failed",
     }),
   });
   const verdict = await response.json();
+  if (verdict.blocked) return res.status(429).json({ error: "Too many failed attempts" });
   res.json({ ok: true, riskScore: verdict.riskScore });
 });`,
-    python: `# FastAPI / Django — post-login telemetry hook
+    python: `# FastAPI / Django — login security telemetry hook
 import os, requests
 
 res = requests.post(
@@ -70,12 +73,13 @@ res = requests.post(
         "accountEmail": user.email,
         "ipAddress": request.client.host,
         "device": request.headers.get("user-agent"),
+        "outcome": "success" if password_valid else "failed",
     },
     timeout=3,
 )
 verdict = res.json()`,
     php: `<?php
-// Laravel / PHP — post-login webhook
+// Laravel / PHP — login telemetry webhook
 $ch = curl_init("${ingestUrl}");
 curl_setopt_array($ch, [
   CURLOPT_POST => true,
@@ -88,16 +92,18 @@ curl_setopt_array($ch, [
     "accountEmail" => $user->email,
     "ipAddress" => $_SERVER["REMOTE_ADDR"] ?? "0.0.0.0",
     "device" => $_SERVER["HTTP_USER_AGENT"] ?? "Unknown",
+    "outcome" => $passwordValid ? "success" : "failed",
   ]),
 ]);
 $verdict = json_decode(curl_exec($ch), true);`,
     curl: `curl -X POST ${ingestUrl} \\
   -H "Content-Type: application/json" \\
-  -H "x-api-key: ag_live_your_domain_api_key" \\
+  -H "x-api-key: ag_live_your_console_api_key" \\
   -d '{
     "accountEmail": "admin@yourdomain.com",
     "ipAddress": "185.220.101.47",
-    "device": "Linux x86_64 · Firefox 132"
+    "device": "Linux x86_64 · Firefox 132",
+    "outcome": "failed"
   }'`,
   };
 }
@@ -123,6 +129,7 @@ export function DocsClient({ isAuthenticated }: DocsClientProps) {
   const [accountEmail, setAccountEmail] = useState("admin@example.com");
   const [ipAddress, setIpAddress] = useState("185.220.101.47");
   const [device, setDevice] = useState("macOS 15 · Chrome 131");
+  const [outcome, setOutcome] = useState<"success" | "failed">("success");
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{
     status: number;
@@ -156,6 +163,7 @@ export function DocsClient({ isAuthenticated }: DocsClientProps) {
           accountEmail: accountEmail.trim(),
           ipAddress: ipAddress.trim(),
           device: device.trim(),
+          outcome,
         }),
       });
       const json = await res.json();
@@ -490,6 +498,28 @@ export function DocsClient({ isAuthenticated }: DocsClientProps) {
                     onChange={(e) => setDevice(e.target.value)}
                     className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-xs text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
                   />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-mono font-bold uppercase text-slate-600">
+                  outcome
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["success", "failed"] as const).map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setOutcome(opt)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-mono font-bold uppercase cursor-pointer transition-colors ${
+                        outcome === opt
+                          ? "border-[#0b0f17] bg-[#0b0f17] text-white"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-[#0b0f17]"
+                      }`}
+                    >
+                      {opt === "success" ? "success (Valid Login)" : "failed (Wrong Credentials)"}
+                    </button>
+                  ))}
                 </div>
               </div>
 

@@ -12,7 +12,7 @@ export function BrandLogo({
   inverted = false,
 }: BrandLogoProps) {
   const heightClass =
-    size === "sm" ? "h-8" : size === "lg" ? "h-12" : "h-10";
+    size === "sm" ? "h-10" : size === "lg" ? "h-14" : "h-12";
 
   return (
     <div className="inline-flex flex-col items-start select-none">
@@ -21,8 +21,8 @@ export function BrandLogo({
       <img
         src={
           inverted
-            ? "/accessguard-logo-full-white.svg?v=3"
-            : "/accessguard-logo-full.svg?v=3"
+            ? "/accessguard-logo-full-white.svg?v=7"
+            : "/accessguard-logo-full.svg?v=7"
         }
         alt="AccessGuard"
         className={`${heightClass} w-auto block object-contain`}

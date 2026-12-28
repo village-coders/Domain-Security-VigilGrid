@@ -2,80 +2,92 @@
 
 import React, { useState } from "react";
 import { Copy, Check, Terminal } from "lucide-react";
+import { getPublicIngestEndpoint } from "@/lib/api-url";
 
-const SNIPPETS = {
-  nextjs: `// Next.js App Router — city, country & ISP are auto-resolved from ipAddress
-const verdict = await fetch("https://your-accessguard-host/api/ingest/login", {
+function buildSnippets(ingestUrl: string) {
+  return {
+    nextjs: `// Next.js App Router — city, country & ISP are auto-resolved from ipAddress
+const verdict = await fetch("${ingestUrl}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": process.env.ACCESSGUARD_DOMAIN_KEY!,
+    "x-api-key": process.env.ACCESSGUARD_API_KEY!,
   },
   body: JSON.stringify({
     accountEmail: user.email,
     ipAddress: req.headers.get("x-forwarded-for") ?? "0.0.0.0",
     device: req.headers.get("user-agent"),
+    outcome: passwordValid ? "success" : "failed",
   }),
 }).then((r) => r.json());
 
-if (verdict.severity === "critical") {
+if (verdict.blocked || verdict.severity === "critical") {
   // Challenge with MFA or block session
 }`,
-  express: `// Express / Node.js — location & ISP resolved automatically from req.ip
-await fetch("https://your-accessguard-host/api/ingest/login", {
+    express: `// Express / Node.js — location & ISP resolved automatically from req.ip
+const verdict = await fetch("${ingestUrl}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": process.env.ACCESSGUARD_DOMAIN_KEY,
+    "x-api-key": process.env.ACCESSGUARD_API_KEY,
   },
   body: JSON.stringify({
     accountEmail: req.body.email,
     ipAddress: req.ip,
     device: req.get("user-agent"),
+    outcome: passwordValid ? "success" : "failed",
   }),
-});`,
-  python: `# FastAPI / Django — location & ISP resolved automatically from IP
+}).then((r) => r.json());`,
+    python: `# FastAPI / Django — location & ISP resolved automatically from IP
 import os, requests
 
 res = requests.post(
-    "https://your-accessguard-host/api/ingest/login",
-    headers={"x-api-key": os.environ["ACCESSGUARD_DOMAIN_KEY"]},
+    "${ingestUrl}",
+    headers={"x-api-key": os.environ["ACCESSGUARD_API_KEY"]},
     json={
         "accountEmail": user.email,
         "ipAddress": request.client.host,
         "device": request.headers.get("user-agent"),
+        "outcome": "success" if password_valid else "failed",
     },
     timeout=3,
 )
 verdict = res.json()`,
-  curl: `curl -X POST https://your-accessguard-host/api/ingest/login \\
+    curl: `curl -X POST ${ingestUrl} \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: ag_live_9f8a7b6c5d4e3f2a1b0c..." \\
   -d '{
     "accountEmail": "admin@yourdomain.com",
     "ipAddress": "185.220.101.47",
-    "device": "Linux x86_64 · Firefox 132"
+    "device": "Linux x86_64 · Firefox 132",
+    "outcome": "failed"
   }'`,
-};
+  };
+}
 
 const SAMPLE_VERDICT = `{
   "eventId": "evt_67b9f4e2a10c9d31",
   "hostname": "admin.yourcompany.com",
-  "riskScore": 94,
+  "riskScore": 99,
   "severity": "critical",
   "isAnomalous": true,
+  "outcome": "failed",
+  "blocked": true,
+  "failedAttempts": 5,
+  "maxFailedAttempts": 5,
   "reasons": [
+    "Blocked: Exceeded 5 wrong-credential attempts (5/5) — locked for 30m",
     "Unusual country detected (Germany)",
-    "Impossible travel from San Francisco, United States within 14m",
     "Unrecognized IP address (185.220.101.47)"
   ]
 }`;
 
-type LangKey = keyof typeof SNIPPETS;
+type LangKey = keyof ReturnType<typeof buildSnippets>;
 
 export function IntegrationsPlayground() {
   const [lang, setLang] = useState<LangKey>("nextjs");
   const [copied, setCopied] = useState(false);
+  const SNIPPETS = buildSnippets(getPublicIngestEndpoint("https://api.yourdomain.com"));
 
   async function handleCopy() {
     try {

@@ -42,9 +42,9 @@ export function SnippetModal({
   const hasApiKey = Boolean(domain.apiKey);
   const ingestUrl = getPublicIngestEndpoint();
 
-  const snippet = `// Send login telemetry from ${domain.hostname} on every authentication
+  const snippet = `// Send login telemetry from ${domain.hostname} on every login attempt
 // City, country, and ISP are automatically resolved from ipAddress
-await fetch("${ingestUrl}", {
+const res = await fetch("${ingestUrl}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -53,9 +53,15 @@ await fetch("${ingestUrl}", {
   body: JSON.stringify({
     accountEmail: user.email,
     ipAddress: req.headers.get("x-forwarded-for") ?? req.ip,
-    device: req.headers.get("user-agent")
+    device: req.headers.get("user-agent"),
+    outcome: passwordValid ? "success" : "failed"
   })
-});`;
+});
+
+const verdict = await res.json();
+if (verdict.blocked || verdict.severity === "critical") {
+  // Block login or require step-up verification
+}`;
 
   async function copyText(text: string, type: "key" | "snippet") {
     try {
