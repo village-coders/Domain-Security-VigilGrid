@@ -30,7 +30,7 @@ function buildSystemPrompt(tiers: Record<PlanTierKey, TierPlanBundle>): string {
 
 CORE PRODUCT FACTS:
 - AccessGuard monitors login activity on protected Admin Consoles in real time, catching unrecognized IP addresses, foreign countries, impossible-travel geo-velocity (e.g., logging in from two continents minutes apart), Tor exit nodes, VPN/cloud ASNs, and unfamiliar devices.
-- Onboarding flow: Sign up (/signup) -> verify 6-digit email verification code -> open Command Overview (/dashboard) -> add your Admin Consoles (/dashboard/consoles) -> generate an isolated ag_live_... API key (/dashboard/api-keys) -> send login telemetry via a single REST POST request to /api/ingest/login (or https://api.yourdomain.com/v1/ingest/login) with header "x-api-key: ag_live_...".
+- Onboarding flow: Sign up (/signup) -> verify 6-digit email verification code -> open Command Center (/dashboard) -> add your Admin Consoles (/dashboard/consoles) -> generate an isolated ag_live_... API key (/dashboard/api-keys) -> send login telemetry via a single REST POST request to /api/ingest/login (or https://api.yourdomain.com/v1/ingest/login) with header "x-api-key: ag_live_...".
 - Server-side IP Geolocation is automatic: send only accountEmail, ipAddress, and device; AccessGuard resolves city, country, countryCode, and ISP automatically.
 - Anomaly Sensitivity Profiles: Balanced (new countries & impossible travel), Strict (new IPs, cities, and devices), Paranoid (1.3x weight on every baseline deviation).
 - Live Subscription Plans (Monthly & Discounted Yearly):

@@ -46,7 +46,7 @@ export function ClientSidebar({
   const navItems = [
     {
       href: "/dashboard",
-      label: "Command Overview",
+      label: "Command Center",
       icon: LayoutDashboard,
       exact: true,
     },
@@ -98,7 +98,12 @@ export function ClientSidebar({
     >
       <div className="space-y-7">
         <div className="flex items-center justify-between">
-          <Link href="/dashboard" onClick={onCloseMobile}>
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onCloseMobile}
+          >
             <BrandLogo size="sm" showTagline />
           </Link>
           <button

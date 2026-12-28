@@ -101,7 +101,7 @@ export function DashboardClient({
 
               <div className="flex items-center gap-3 min-w-0">
                 <h1 className="text-base sm:text-lg font-bold text-[#0b0f17] tracking-tight truncate">
-                  Command Overview
+                  Command Center
                 </h1>
                 <span className="hidden sm:block h-4 w-px bg-slate-300 shrink-0" />
                 <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-mono font-bold tracking-wide text-emerald-800 shrink-0">

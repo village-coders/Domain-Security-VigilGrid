@@ -510,7 +510,7 @@ export function AdminPortalClient({
               [
                 {
                   id: "overview",
-                  label: "System Overview",
+                  label: "Control Center",
                   icon: LayoutDashboard,
                 },
                 {

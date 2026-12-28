@@ -159,7 +159,7 @@ export function PaymentMethodsClient({
       >
         <div className="space-y-7">
           <div className="flex items-center justify-between">
-            <Link href="/dashboard">
+            <Link href="/" target="_blank" rel="noopener noreferrer">
               <BrandLogo size="sm" showTagline />
             </Link>
             <button
@@ -178,7 +178,7 @@ export function PaymentMethodsClient({
             >
               <span className="inline-flex items-center gap-3">
                 <LayoutDashboard className="w-4 h-4 text-slate-500" />
-                Command Overview
+                Command Center
               </span>
             </Link>
             <Link

@@ -22,7 +22,7 @@ export function SiteFooter() {
           <ul className="space-y-2 text-slate-700">
             <li>
               <Link href="/" className="hover:text-emerald-700 transition-colors">
-                Overview
+                Home
               </Link>
             </li>
             <li>
