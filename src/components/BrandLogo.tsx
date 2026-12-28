@@ -21,8 +21,8 @@ export function BrandLogo({
       <img
         src={
           inverted
-            ? "/accessguard-logo-full-white.svg"
-            : "/accessguard-logo-full.svg"
+            ? "/accessguard-logo-full-white.svg?v=3"
+            : "/accessguard-logo-full.svg?v=3"
         }
         alt="AccessGuard"
         className={`${heightClass} w-auto block object-contain`}
