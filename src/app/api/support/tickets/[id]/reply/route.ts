@@ -4,6 +4,11 @@ import { getSession } from "@/lib/auth";
 import { getAdminSession } from "@/lib/admin-auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { SupportTicket, TicketStatus } from "@/models/SupportTicket";
+import { Admin } from "@/models/Admin";
+import {
+  sendAdminTicketNotificationEmail,
+  sendClientTicketReplyEmail,
+} from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -85,6 +90,36 @@ export async function POST(
     }
 
     await ticket.save();
+
+    if (message) {
+      if (asAdmin) {
+        await sendClientTicketReplyEmail({
+          to: ticket.requesterEmail,
+          requesterName: ticket.requesterName,
+          ticketNumber: ticket.ticketNumber,
+          subject: ticket.subject,
+          adminName: adminSession?.name || "AccessGuard Support",
+          replyBody: message,
+        }).catch(() => {});
+      } else {
+        const admins = await Admin.find({}).select("email").lean();
+        const adminEmails = admins.map((a) => a.email);
+        const extraAdminEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
+        if (extraAdminEmail) adminEmails.push(extraAdminEmail);
+
+        await sendAdminTicketNotificationEmail({
+          to: adminEmails,
+          event: "client_reply",
+          ticketNumber: ticket.ticketNumber,
+          subject: ticket.subject,
+          category: ticket.category,
+          priority: ticket.priority,
+          requesterName: userSession?.name || ticket.requesterName,
+          requesterEmail: userSession?.email || ticket.requesterEmail,
+          message,
+        }).catch(() => {});
+      }
+    }
 
     return NextResponse.json({
       ticket: {

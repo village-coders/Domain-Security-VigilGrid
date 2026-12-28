@@ -6,7 +6,9 @@ import {
   TicketCategory,
   TicketPriority,
 } from "@/models/SupportTicket";
+import { Admin } from "@/models/Admin";
 import { generateTicketNumber } from "@/lib/ai-support";
+import { sendAdminTicketNotificationEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -184,6 +186,24 @@ export async function POST(request: NextRequest) {
       source,
       messages: initialMessages,
     });
+
+    // Email all administrators about the new support ticket
+    const admins = await Admin.find({}).select("email").lean();
+    const adminEmails = admins.map((a) => a.email);
+    const extraAdminEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
+    if (extraAdminEmail) adminEmails.push(extraAdminEmail);
+
+    await sendAdminTicketNotificationEmail({
+      to: adminEmails,
+      event: "created",
+      ticketNumber: created.ticketNumber,
+      subject: created.subject,
+      category: created.category,
+      priority: created.priority,
+      requesterName: created.requesterName,
+      requesterEmail: created.requesterEmail,
+      message,
+    }).catch(() => {});
 
     return NextResponse.json(
       { ticket: serializeTicket(created.toObject()) },
