@@ -891,11 +891,6 @@ export function AdminClient({
                         <span className="text-sm font-bold text-[#0b0f17]">
                           {bundle.name} Plan
                         </span>
-                        {bundle.yearly.savingsBadge && (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                            {bundle.yearly.savingsBadge}
-                          </span>
-                        )}
                       </div>
 
                       <div className="space-y-3">
@@ -917,15 +912,21 @@ export function AdminClient({
                               step="0.01"
                               required
                               value={inputs.monthlyPrice}
-                              onChange={(e) =>
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                const num = Number(raw);
+                                const autoYearly =
+                                  raw !== "" && Number.isFinite(num) && num > 0
+                                    ? String(Number((num * 12).toFixed(2)))
+                                    : "";
                                 setTierInputs((prev) => ({
                                   ...prev,
                                   [tierKey]: {
-                                    ...prev[tierKey],
-                                    monthlyPrice: e.target.value,
+                                    monthlyPrice: raw,
+                                    yearlyPrice: autoYearly,
                                   },
-                                }))
-                              }
+                                }));
+                              }}
                               className="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-3 py-2 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
                             />
                           </div>

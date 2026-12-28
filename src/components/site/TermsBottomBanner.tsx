@@ -52,51 +52,56 @@ export function TermsBottomBanner() {
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
       }`}
     >
-      <div className="w-full px-4 sm:px-8 py-3">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="w-full px-5 sm:px-8 py-5 sm:py-6">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Compact Message */}
-          <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
-            We use essential security cookies and require agreement to our{" "}
-            <span className="font-semibold text-[#0b0f17]">
-              Terms &amp; Conditions
-            </span>{" "}
-            and{" "}
-            <Link
-              href="/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[#0b0f17] underline decoration-slate-300 underline-offset-2 hover:text-emerald-700 hover:decoration-emerald-600 transition-colors"
-            >
-              Privacy Policy
-            </Link>
-            .{" "}
-            <Link
-              href="/terms"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-bold text-emerald-700 hover:text-[#0b0f17] underline underline-offset-2 transition-colors"
-            >
-              Read more
-              <ArrowUpRight className="w-3 h-3" />
-            </Link>
-          </p>
+          <div className="space-y-1">
+            <p className="text-xs sm:text-sm font-bold text-[#0b0f17]">
+              Terms &amp; Conditions and Privacy Notice
+            </p>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              We use essential security cookies and require agreement to our{" "}
+              <span className="font-semibold text-[#0b0f17]">
+                Terms &amp; Conditions
+              </span>{" "}
+              and{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0b0f17] underline decoration-slate-300 underline-offset-2 hover:text-emerald-700 hover:decoration-emerald-600 transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              .{" "}
+              <Link
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-bold text-emerald-700 hover:text-[#0b0f17] underline underline-offset-2 transition-colors"
+              >
+                Read more
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </p>
+          </div>
 
-          {/* Compact Actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Actions */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => handleDecision("declined")}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-all cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-all cursor-pointer"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3.5 h-3.5" />
               Decline
             </button>
             <button
               type="button"
               onClick={() => handleDecision("accepted")}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 rounded-lg bg-[#0b0f17] px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 transition-all cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 transition-all cursor-pointer"
             >
-              <Check className="w-3 h-3 text-[#c8ff2e]" />
+              <Check className="w-3.5 h-3.5 text-[#c8ff2e]" />
               Accept
             </button>
           </div>
