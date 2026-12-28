@@ -24,8 +24,6 @@ export function PricingSection({
 }: PricingSectionProps) {
   const [cycle, setCycle] = useState<BillingCycleKey>("monthly");
 
-  const proYearlyBadge = tiers.pro.yearly.savingsBadge;
-
   return (
     <section
       id="pricing"
@@ -48,7 +46,7 @@ export function PricingSection({
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Choose the protection tier that matches your infrastructure. Switch
-              between monthly or discounted annual billing anytime.
+              between monthly or annual billing anytime.
             </p>
           </div>
 
@@ -75,17 +73,6 @@ export function PricingSection({
                 }`}
               >
                 Yearly
-                {proYearlyBadge && (
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                      cycle === "yearly"
-                        ? "bg-[#c8ff2e] text-[#0b0f17]"
-                        : "bg-emerald-100 text-emerald-800"
-                    }`}
-                  >
-                    SAVE
-                  </span>
-                )}
               </button>
             </div>
             {compact && (
@@ -174,11 +161,6 @@ export function PricingSection({
                       >
                         / {cycle === "yearly" ? "year" : "month"}
                       </span>
-                      {cycle === "yearly" && plan.originalAmount && (
-                        <span className="text-xs font-mono line-through text-slate-400 ml-1">
-                          ${plan.originalAmount}
-                        </span>
-                      )}
                     </div>
 
                     <div className="mt-2.5 min-h-[22px]">
@@ -193,17 +175,6 @@ export function PricingSection({
                           >
                             ${plan.monthlyEquivalent}/mo billed annually
                           </span>
-                          {plan.savingsBadge && (
-                            <span
-                              className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                                isHighlighted
-                                  ? "bg-emerald-500/20 text-[#c8ff2e] border border-emerald-500/30"
-                                  : "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                              }`}
-                            >
-                              {plan.savingsBadge}
-                            </span>
-                          )}
                         </div>
                       ) : (
                         <span

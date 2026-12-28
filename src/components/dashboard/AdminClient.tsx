@@ -21,7 +21,6 @@ import {
   Save,
   Menu,
   X,
-  Percent,
   Bell,
   UserCheck,
   Search,
@@ -261,16 +260,6 @@ export function AdminClient({
       clearInterval(timer);
     };
   }, []);
-
-  function applyDiscount(tier: PlanTierKey, percent: number) {
-    const m = Number(tierInputs[tier].monthlyPrice);
-    if (!Number.isFinite(m) || m <= 0) return;
-    const discounted = Math.round(m * 12 * (1 - percent / 100));
-    setTierInputs((prev) => ({
-      ...prev,
-      [tier]: { ...prev[tier], yearlyPrice: String(Math.max(1, discounted)) },
-    }));
-  }
 
   async function handleSavePricing(e: React.FormEvent) {
     e.preventDefault();
@@ -963,23 +952,6 @@ export function AdminClient({
                             />
                           </div>
                         </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-slate-500 mr-0.5">
-                          <Percent className="w-3 h-3" />
-                          Yearly:
-                        </span>
-                        {[10, 15, 20].map((pct) => (
-                          <button
-                            key={pct}
-                            type="button"
-                            onClick={() => applyDiscount(tierKey, pct)}
-                            className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-mono font-bold text-slate-700 hover:border-[#0b0f17] cursor-pointer"
-                          >
-                            {pct}% off
-                          </button>
-                        ))}
                       </div>
                     </div>
                   );

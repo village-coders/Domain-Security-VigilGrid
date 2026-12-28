@@ -178,15 +178,6 @@ export function SubscribePlanModal({
                     }`}
                   >
                     Yearly
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded ${
-                        selectedCycle === "yearly"
-                          ? "bg-[#c8ff2e] text-[#0b0f17]"
-                          : "bg-emerald-100 text-emerald-800"
-                      }`}
-                    >
-                      SAVE
-                    </span>
                   </button>
                 </div>
               </div>
@@ -242,26 +233,7 @@ export function SubscribePlanModal({
                           >
                             / {selectedCycle === "yearly" ? "year" : "month"}
                           </span>
-                          {selectedCycle === "yearly" && p.originalAmount && (
-                            <span className="text-xs font-mono line-through text-slate-400 ml-1">
-                              ${p.originalAmount}
-                            </span>
-                          )}
                         </div>
-
-                        {selectedCycle === "yearly" && p.savingsBadge && (
-                          <div className="mt-2">
-                            <span
-                              className={`inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                                active
-                                  ? "bg-[#c8ff2e] text-[#0b0f17]"
-                                  : "bg-emerald-100 text-emerald-800"
-                              }`}
-                            >
-                              {p.savingsBadge}
-                            </span>
-                          </div>
-                        )}
 
                         <p
                           className={`mt-2.5 text-xs leading-snug ${

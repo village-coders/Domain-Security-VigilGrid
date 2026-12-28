@@ -71,19 +71,19 @@ export interface TierPlanBundle {
 export const DEFAULT_TIER_PRICING: TierPricingMap = {
   starter: {
     monthlyPrice: 49,
-    yearlyPrice: 529, // ~10% off $588
+    yearlyPrice: 588,
   },
   pro: {
     monthlyPrice: 84,
-    yearlyPrice: 907, // ~10% off $1,008
+    yearlyPrice: 1008,
   },
   business: {
     monthlyPrice: 129,
-    yearlyPrice: 1393, // ~10% off $1,548
+    yearlyPrice: 1548,
   },
   enterprise: {
     monthlyPrice: 160,
-    yearlyPrice: 1728, // ~10% off $1,920
+    yearlyPrice: 1920,
   },
 };
 
@@ -193,14 +193,6 @@ function buildCyclePair(
     Number(monthlyPrice) || defaults.monthlyPrice
   );
   const cleanYearly = Math.max(1, Number(yearlyPrice) || defaults.yearlyPrice);
-  const annualAtMonthlyRate = Number((cleanMonthly * 12).toFixed(2));
-  const savingsAmount = Number(
-    Math.max(0, annualAtMonthlyRate - cleanYearly).toFixed(2)
-  );
-  const savingsPercent =
-    annualAtMonthlyRate > 0 && savingsAmount > 0
-      ? Math.round((savingsAmount / annualAtMonthlyRate) * 100)
-      : 0;
   const monthlyEquivalent = Number((cleanYearly / 12).toFixed(2));
 
   return {
@@ -222,18 +214,10 @@ function buildCyclePair(
       name: `AccessGuard ${tierName} — Yearly`,
       shortLabel: "Yearly",
       amount: cleanYearly,
-      originalAmount: savingsAmount > 0 ? annualAtMonthlyRate : undefined,
       monthlyEquivalent,
       currency: "USD",
       intervalMonths: 12,
-      savingsBadge:
-        savingsPercent > 0
-          ? `SAVE ${savingsPercent}% ($${savingsAmount} OFF)`
-          : undefined,
-      description:
-        savingsPercent > 0
-          ? `AccessGuard ${tierName} billed annually with a ${savingsPercent}% yearly discount.`
-          : `AccessGuard ${tierName} billed annually, auto-renewed yearly.`,
+      description: `AccessGuard ${tierName} billed annually, auto-renewed yearly.`,
     },
   };
 }

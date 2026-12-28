@@ -35,7 +35,7 @@ const CLAUSES = [
   {
     title: "4. Subscriptions, Auto-Renewal & Billing",
     body: [
-      "Paid subscription plans (Starter, Pro, and Enterprise) are billed on a recurring Monthly or discounted Yearly basis. Your saved payment method is automatically charged at the start of each renewal period unless you pause auto-renewal beforehand in Payment Methods.",
+      "Paid subscription plans (Starter, Pro, Business, and Enterprise) are billed on a recurring Monthly or Yearly basis. Your saved payment method is automatically charged at the start of each renewal period unless you pause auto-renewal beforehand in Payment Methods.",
       "Pausing auto-renewal stops future charges while keeping your paid access active through the remainder of your current billing period.",
     ],
   },

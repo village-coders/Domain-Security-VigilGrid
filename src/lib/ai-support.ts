@@ -33,11 +33,11 @@ CORE PRODUCT FACTS:
 - Onboarding flow: Sign up (/signup) -> verify 6-digit email verification code -> open Command Center (/dashboard) -> add your Admin Consoles (/dashboard/consoles) -> generate an isolated ag_live_... API key (/dashboard/api-keys) -> send login telemetry via a single REST POST request to /api/ingest/login (or https://api.yourdomain.com/v1/ingest/login) with header "x-api-key: ag_live_...".
 - Server-side IP Geolocation is automatic: send only accountEmail, ipAddress, and device; AccessGuard resolves city, country, countryCode, and ISP automatically.
 - Anomaly Sensitivity Profiles: Balanced (new countries & impossible travel), Strict (new IPs, cities, and devices), Paranoid (1.3x weight on every baseline deviation).
-- Live Subscription Plans (Monthly & Discounted Yearly):
-  * Starter (1 Admin Console slot): $${tiers.starter.monthly.amount}/mo or $${tiers.starter.yearly.amount}/yr (${tiers.starter.yearly.savingsBadge || "annual billing"})
-  * Pro — Most Popular (2 Admin Console slots): $${tiers.pro.monthly.amount}/mo or $${tiers.pro.yearly.amount}/yr (${tiers.pro.yearly.savingsBadge || "annual billing"})
-  * Business (4 Admin Console slots): $${tiers.business.monthly.amount}/mo or $${tiers.business.yearly.amount}/yr (${tiers.business.yearly.savingsBadge || "annual billing"})
-  * Enterprise (6 Admin Console slots): $${tiers.enterprise.monthly.amount}/mo or $${tiers.enterprise.yearly.amount}/yr (${tiers.enterprise.yearly.savingsBadge || "annual billing"})
+- Live Subscription Plans (Monthly & Yearly):
+  * Starter (1 Admin Console slot): $${tiers.starter.monthly.amount}/mo or $${tiers.starter.yearly.amount}/yr
+  * Pro — Most Popular (2 Admin Console slots): $${tiers.pro.monthly.amount}/mo or $${tiers.pro.yearly.amount}/yr
+  * Business (4 Admin Console slots): $${tiers.business.monthly.amount}/mo or $${tiers.business.yearly.amount}/yr
+  * Enterprise (6 Admin Console slots): $${tiers.enterprise.monthly.amount}/mo or $${tiers.enterprise.yearly.amount}/yr
   * Extra Admin Console Slots can be added anytime for $19/mo each, deducted together with the subscription on the next due date.
 - Billing & Cards: Cards are vaulted over 256-bit TLS in a PCI-DSS Level 1 card vault. Auto-renewal can be paused or resumed anytime in Payment Methods (/dashboard/payment-methods). Invoices can be downloaded as CSV or printed to PDF in Invoices & Billing (/dashboard/invoices).
 - Account Security: Two-Factor Authentication (2FA via Google Authenticator, Authy, or 1Password) and Login Email Alerts (IP, location, device on every sign-in) are configurable in Account Settings (/dashboard/settings). Password resets are at /forgot-password.
@@ -155,11 +155,11 @@ function runTrainedKnowledgeEngine(
   ) {
     return {
       reply:
-        `AccessGuard offers four subscription plans with Monthly and discounted Yearly billing:\n\n` +
-        `• **Starter (1 Slot)**: $${tiers.starter.monthly.amount}/mo or $${tiers.starter.yearly.amount}/yr${tiers.starter.yearly.savingsBadge ? ` (${tiers.starter.yearly.savingsBadge})` : ""}\n` +
-        `• **Pro — Most Popular (2 Slots)**: $${tiers.pro.monthly.amount}/mo or $${tiers.pro.yearly.amount}/yr${tiers.pro.yearly.savingsBadge ? ` (${tiers.pro.yearly.savingsBadge})` : ""}\n` +
-        `• **Business (4 Slots)**: $${tiers.business.monthly.amount}/mo or $${tiers.business.yearly.amount}/yr${tiers.business.yearly.savingsBadge ? ` (${tiers.business.yearly.savingsBadge})` : ""}\n` +
-        `• **Enterprise (6 Slots)**: $${tiers.enterprise.monthly.amount}/mo or $${tiers.enterprise.yearly.amount}/yr${tiers.enterprise.yearly.savingsBadge ? ` (${tiers.enterprise.yearly.savingsBadge})` : ""}\n\n` +
+        `AccessGuard offers four subscription plans with Monthly and Yearly billing:\n\n` +
+        `• **Starter (1 Slot)**: $${tiers.starter.monthly.amount}/mo or $${tiers.starter.yearly.amount}/yr\n` +
+        `• **Pro — Most Popular (2 Slots)**: $${tiers.pro.monthly.amount}/mo or $${tiers.pro.yearly.amount}/yr\n` +
+        `• **Business (4 Slots)**: $${tiers.business.monthly.amount}/mo or $${tiers.business.yearly.amount}/yr\n` +
+        `• **Enterprise (6 Slots)**: $${tiers.enterprise.monthly.amount}/mo or $${tiers.enterprise.yearly.amount}/yr\n\n` +
         `Need even more capacity? Add extra Admin Console slots anytime for **$19/mo per slot**, billed together with your subscription on your next due date.`,
       suggestHumanHandoff: false,
       quickLinks: [

@@ -108,8 +108,8 @@ const BILLING_FAQS = [
     a: "Yes. You can switch your plan tier or billing cycle directly from Payment Methods in your dashboard at any time.",
   },
   {
-    q: "How does the yearly discount work?",
-    a: "Choosing annual billing applies an automatic discount compared to paying month-to-month, billed once per year with uninterrupted domain protection.",
+    q: "How does yearly billing work?",
+    a: "Choosing annual billing lets you pay once per year (12 months upfront) for uninterrupted Admin Console protection with a single consolidated invoice.",
   },
   {
     q: "Are my payment details stored securely?",
