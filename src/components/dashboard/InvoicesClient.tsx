@@ -24,6 +24,7 @@ import {
   BookOpen,
   Settings,
   KeyRound,
+  LifeBuoy,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ParticleField } from "@/components/ParticleField";
@@ -312,6 +313,15 @@ export function InvoicesClient({
                 {invoices.length}
               </span>
             </div>
+            <Link
+              href="/dashboard/support"
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <LifeBuoy className="w-4 h-4 text-slate-500" />
+                Support Tickets
+              </span>
+            </Link>
             <Link
               href="/dashboard/settings"
               className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"

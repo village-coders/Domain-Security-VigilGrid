@@ -2,13 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Domain, DomainEnvironment, DomainSensitivity } from "@/models/Domain";
-import { Subscription } from "@/models/Subscription";
 import {
-  MAX_DOMAINS_PER_USER,
   generateDomainApiKey,
   generateVerificationToken,
   normalizeDomain,
 } from "@/lib/domain-utils";
+import { getUserConsoleQuota } from "@/lib/quota";
 
 const ALLOWED_ENVIRONMENTS: DomainEnvironment[] = [
   "production",
@@ -30,9 +29,10 @@ export async function GET() {
     }
 
     await connectToDatabase();
-    const domains = await Domain.find({ userId: session.userId })
-      .sort({ createdAt: -1 })
-      .lean();
+    const [domains, quota] = await Promise.all([
+      Domain.find({ userId: session.userId }).sort({ createdAt: -1 }).lean(),
+      getUserConsoleQuota(session.userId),
+    ]);
 
     return NextResponse.json({
       domains: domains.map((d) => ({
@@ -43,6 +43,8 @@ export async function GET() {
         sensitivity: d.sensitivity,
         status: d.status,
         apiKey: d.apiKey || "",
+        maxFailedAttempts: d.maxFailedAttempts ?? 5,
+        lockoutMinutes: d.lockoutMinutes ?? 30,
         verificationToken: d.verificationToken,
         verified: Boolean(d.verified),
         verificationMethod: d.verificationMethod ?? null,
@@ -51,11 +53,7 @@ export async function GET() {
         lastEventAt: d.lastEventAt,
         createdAt: d.createdAt,
       })),
-      quota: {
-        used: domains.length,
-        limit: MAX_DOMAINS_PER_USER,
-        remaining: Math.max(0, MAX_DOMAINS_PER_USER - domains.length),
-      },
+      quota,
     });
   } catch (error) {
     console.error("GET /api/domains error:", error);
@@ -100,14 +98,34 @@ export async function POST(request: NextRequest) {
       ? body.sensitivity
       : "strict";
 
+    const rawMaxAttempts = Number(body.maxFailedAttempts ?? 5);
+    const maxFailedAttempts = Number.isFinite(rawMaxAttempts)
+      ? Math.max(1, Math.min(50, Math.floor(rawMaxAttempts)))
+      : 5;
+
+    const rawLockout = Number(body.lockoutMinutes ?? 30);
+    const lockoutMinutes = Number.isFinite(rawLockout)
+      ? Math.max(5, Math.min(1440, Math.floor(rawLockout)))
+      : 30;
+
     await connectToDatabase();
 
-    // Enforce maximum of 4 admin consoles per account (adding consoles is free)
-    const currentCount = await Domain.countDocuments({ userId: session.userId });
-    if (currentCount >= MAX_DOMAINS_PER_USER) {
+    const quota = await getUserConsoleQuota(session.userId);
+
+    if (!quota.selectedPlanTier) {
       return NextResponse.json(
         {
-          error: `Admin console limit reached (${MAX_DOMAINS_PER_USER}/${MAX_DOMAINS_PER_USER}). Remove an existing admin console to add a new one.`,
+          error: "Please choose a package before adding an Admin Console.",
+          code: "PACKAGE_REQUIRED",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (quota.used >= quota.limit) {
+      return NextResponse.json(
+        {
+          error: `Admin console slot limit reached (${quota.used}/${quota.limit}). Add an extra slot (+$19/mo) or remove an existing console.`,
           code: "DOMAIN_QUOTA_EXCEEDED",
         },
         { status: 403 }
@@ -126,29 +144,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Only auto-provision an API key if the user already has an active subscription.
-    // Otherwise, the console is created without an API key until they subscribe & generate one.
-    const activeSubscription = await Subscription.findOne({
-      userId: session.userId,
-      status: "active",
-      currentPeriodEnd: { $gt: new Date() },
-    }).lean();
-
     const domainPayload: Record<string, unknown> = {
       userId: session.userId,
       hostname,
       label: label || hostname.split(".")[0].toUpperCase(),
       environment,
       sensitivity,
+      maxFailedAttempts,
+      lockoutMinutes,
       status: "active",
       verificationToken: generateVerificationToken(),
     };
 
-    if (activeSubscription) {
+    // If user already has an active paid subscription, provision API key automatically (no extra charge!)
+    if (quota.hasActiveSubscription) {
       domainPayload.apiKey = generateDomainApiKey();
     }
 
     const domain = await Domain.create(domainPayload);
+    const updatedQuota = await getUserConsoleQuota(session.userId);
 
     return NextResponse.json(
       {
@@ -160,6 +174,8 @@ export async function POST(request: NextRequest) {
           sensitivity: domain.sensitivity,
           status: domain.status,
           apiKey: domain.apiKey || "",
+          maxFailedAttempts: domain.maxFailedAttempts ?? 5,
+          lockoutMinutes: domain.lockoutMinutes ?? 30,
           verificationToken: domain.verificationToken,
           verified: Boolean(domain.verified),
           verificationMethod: domain.verificationMethod ?? null,
@@ -168,11 +184,7 @@ export async function POST(request: NextRequest) {
           lastEventAt: domain.lastEventAt,
           createdAt: domain.createdAt,
         },
-        quota: {
-          used: currentCount + 1,
-          limit: MAX_DOMAINS_PER_USER,
-          remaining: Math.max(0, MAX_DOMAINS_PER_USER - (currentCount + 1)),
-        },
+        quota: updatedQuota,
       },
       { status: 201 }
     );

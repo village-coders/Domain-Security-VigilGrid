@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import {
+  calculateExtraSlotsCharge,
   normalizeBillingCycle,
   normalizePlanTier,
 } from "@/lib/billing-plans";
@@ -26,13 +27,20 @@ export async function POST(request: NextRequest) {
 
     await connectToDatabase();
     const user = await User.findById(session.userId)
-      .select("paypalCustomerId")
+      .select("paypalCustomerId extraSlots")
       .lean();
 
+    const extraSlots = Math.max(0, Number(user?.extraSlots) || 0);
+    const extraCost = calculateExtraSlotsCharge(extraSlots, cycle);
+    const totalAmount = Number((plan.amount + extraCost).toFixed(2));
+
     const order = await createCardSubscriptionOrder({
-      amount: plan.amount,
+      amount: totalAmount,
       currency: plan.currency,
-      description: plan.name,
+      description:
+        extraSlots > 0
+          ? `${plan.name} + ${extraSlots} Extra Slot${extraSlots === 1 ? "" : "s"}`
+          : plan.name,
       customId: `${session.userId}:${tier}:${cycle}`,
       paypalCustomerId: user?.paypalCustomerId || undefined,
     });
@@ -42,7 +50,9 @@ export async function POST(request: NextRequest) {
       status: order.status,
       planTier: tier,
       billingCycle: cycle,
-      amount: plan.amount,
+      amount: totalAmount,
+      extraSlots,
+      extraCost,
     });
   } catch (error) {
     console.error("POST /api/subscriptions/create-order error:", error);

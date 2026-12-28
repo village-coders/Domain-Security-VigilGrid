@@ -21,7 +21,7 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const updates: Record<string, string> = {};
+    const updates: Record<string, unknown> = {};
 
     if (body.status === "active" || body.status === "paused") {
       updates.status = body.status;
@@ -44,6 +44,18 @@ export async function PATCH(
     if (typeof body.label === "string" && body.label.trim().length > 0) {
       updates.label = body.label.trim().slice(0, 60);
     }
+    if (body.maxFailedAttempts !== undefined) {
+      const n = Number(body.maxFailedAttempts);
+      if (Number.isFinite(n) && n >= 1 && n <= 50) {
+        updates.maxFailedAttempts = Math.floor(n);
+      }
+    }
+    if (body.lockoutMinutes !== undefined) {
+      const m = Number(body.lockoutMinutes);
+      if (Number.isFinite(m) && m >= 5 && m <= 1440) {
+        updates.lockoutMinutes = Math.floor(m);
+      }
+    }
 
     await connectToDatabase();
 
@@ -65,7 +77,9 @@ export async function PATCH(
         environment: updated.environment,
         sensitivity: updated.sensitivity,
         status: updated.status,
-        apiKey: updated.apiKey,
+        apiKey: updated.apiKey || "",
+        maxFailedAttempts: updated.maxFailedAttempts ?? 5,
+        lockoutMinutes: updated.lockoutMinutes ?? 30,
         verificationToken: updated.verificationToken,
         verified: Boolean(updated.verified),
         verificationMethod: updated.verificationMethod ?? null,

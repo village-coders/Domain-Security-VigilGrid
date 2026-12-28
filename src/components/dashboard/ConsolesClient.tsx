@@ -16,13 +16,23 @@ import {
   EyeOff,
   RefreshCw,
   KeyRound,
+  ShieldBan,
+  PlusCircle,
+  Loader2,
+  X,
+  Layers,
 } from "lucide-react";
 import { ParticleField } from "@/components/ParticleField";
 import { ClientSidebar } from "@/components/dashboard/ClientSidebar";
+import { SelectPackageModal } from "@/components/dashboard/SelectPackageModal";
 import { AddDomainModal } from "@/components/dashboard/AddDomainModal";
 import { SnippetModal } from "@/components/dashboard/SnippetModal";
 import { SubscribePlanModal } from "@/components/dashboard/SubscribePlanModal";
-import type { PlanTierKey, TierPlanBundle } from "@/lib/billing-plans";
+import {
+  EXTRA_SLOT_MONTHLY_PRICE,
+  type PlanTierKey,
+  type TierPlanBundle,
+} from "@/lib/billing-plans";
 import type {
   DomainItem,
   PaymentMethodItem,
@@ -56,11 +66,22 @@ export function ConsolesClient({
   const [hasActiveSubscription, setHasActiveSubscription] =
     useState(initialHasSub);
 
+  const [packageModalOpen, setPackageModalOpen] = useState(false);
+  const [openAddAfterPackage, setOpenAddAfterPackage] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [extraSlotModalOpen, setExtraSlotModalOpen] = useState(false);
+  const [addingSlot, setAddingSlot] = useState(false);
+
   const [snippetDomain, setSnippetDomain] = useState<DomainItem | null>(null);
   const [subscribeTarget, setSubscribeTarget] = useState<DomainItem | null>(
     null
   );
+
+  // Per-console lockout editing
+  const [editingLockoutId, setEditingLockoutId] = useState<string | null>(null);
+  const [editMaxAttempts, setEditMaxAttempts] = useState<number>(5);
+  const [editLockoutMinutes, setEditLockoutMinutes] = useState<number>(30);
+  const [savingLockout, setSavingLockout] = useState(false);
 
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -70,13 +91,77 @@ export function ConsolesClient({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const hasChosenPackage = Boolean(quota.selectedPlanTier);
   const remainingSlots = Math.max(0, quota.limit - quota.used);
 
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 3200);
+    }, 3600);
+  }
+
+  function handleClickAddConsole() {
+    if (!hasChosenPackage) {
+      setOpenAddAfterPackage(true);
+      setPackageModalOpen(true);
+      return;
+    }
+    if (remainingSlots === 0) {
+      setExtraSlotModalOpen(true);
+      return;
+    }
+    setAddModalOpen(true);
+  }
+
+  async function handleConfirmAddExtraSlot() {
+    setAddingSlot(true);
+    try {
+      const res = await fetch("/api/account/extra-slots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ count: 1 }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Unable to add extra slot.");
+        return;
+      }
+      setQuota(data.quota);
+      setExtraSlotModalOpen(false);
+      showToast(
+        `1 extra slot added (+$${EXTRA_SLOT_MONTHLY_PRICE}/mo on next due date).`
+      );
+      router.refresh();
+    } finally {
+      setAddingSlot(false);
+    }
+  }
+
+  async function handleSaveLockout(domain: DomainItem) {
+    setSavingLockout(true);
+    try {
+      const res = await fetch(`/api/domains/${domain.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          maxFailedAttempts: editMaxAttempts,
+          lockoutMinutes: editLockoutMinutes,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setDomains((prev) =>
+          prev.map((d) => (d.id === domain.id ? data.domain : d))
+        );
+        setEditingLockoutId(null);
+        showToast(
+          `Updated ${domain.hostname}: block after ${editMaxAttempts} failed attempts (${editLockoutMinutes}m).`
+        );
+      }
+    } finally {
+      setSavingLockout(false);
+    }
   }
 
   async function handleToggleStatus(domain: DomainItem) {
@@ -110,8 +195,8 @@ export function ConsolesClient({
         setQuota((prev) => {
           const used = Math.max(0, prev.used - 1);
           return {
+            ...prev,
             used,
-            limit: prev.limit,
             remaining: Math.max(0, prev.limit - used),
           };
         });
@@ -209,36 +294,72 @@ export function ConsolesClient({
                 <h1 className="text-base sm:text-lg font-bold text-[#0b0f17] tracking-tight truncate">
                   Admin Consoles
                 </h1>
-                <span className="hidden sm:block h-4 w-px bg-slate-300" />
-                <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-mono font-bold text-slate-700">
-                  {quota.used} / {quota.limit} SLOTS USED
-                </span>
+                {hasChosenPackage && (
+                  <>
+                    <span className="hidden sm:block h-4 w-px bg-slate-300" />
+                    <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-mono font-bold text-slate-700 uppercase">
+                      {quota.selectedPlanTier} · {quota.used}/{quota.limit}{" "}
+                      SLOTS
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={remainingSlots === 0}
-              onClick={() => setAddModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-all shadow-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              {remainingSlots > 0
-                ? `Add Admin Console (${quota.used}/${quota.limit})`
-                : "Quota Full (4/4)"}
-            </button>
+            <div className="flex items-center gap-2">
+              {hasChosenPackage && (
+                <button
+                  type="button"
+                  onClick={() => setExtraSlotModalOpen(true)}
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-[#0b0f17] hover:border-[#0b0f17] transition-colors cursor-pointer"
+                >
+                  <PlusCircle className="w-3.5 h-3.5 text-emerald-700" />
+                  Add Slot (+${EXTRA_SLOT_MONTHLY_PRICE})
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleClickAddConsole}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 transition-all shadow-xs cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                {hasChosenPackage
+                  ? remainingSlots > 0
+                    ? `Add Admin Console (${quota.used}/${quota.limit})`
+                    : `Add Extra Slot (+$${EXTRA_SLOT_MONTHLY_PRICE})`
+                  : "Add Admin Console"}
+              </button>
+            </div>
           </div>
         </header>
 
         <main className="flex-1 p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          <div>
-            <h2 className="text-lg font-bold text-[#0b0f17]">
-              Registered Admin Consoles ({quota.used} / {quota.limit})
-            </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Add your admin consoles, adjust anomaly sensitivity, and connect
-              login telemetry to your backend.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-[#0b0f17]">
+                Registered Admin Consoles
+                {hasChosenPackage ? ` (${quota.used} / ${quota.limit})` : ""}
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Configure per-console failed login block thresholds, anomaly
+                sensitivity, and live API keys.
+              </p>
+            </div>
+
+            {hasChosenPackage && !hasActiveSubscription && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenAddAfterPackage(false);
+                  setPackageModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono font-bold text-slate-700 hover:border-[#0b0f17] cursor-pointer"
+              >
+                <Layers className="w-3.5 h-3.5 text-emerald-700" />
+                Change Package ({quota.selectedPlanTier?.toUpperCase()})
+              </button>
+            )}
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -248,6 +369,9 @@ export function ConsolesClient({
               const maskedKey = hasApiKey
                 ? `${domain.apiKey.slice(0, 12)}••••••••••••${domain.apiKey.slice(-4)}`
                 : "";
+              const maxAttempts = domain.maxFailedAttempts ?? 5;
+              const lockoutMins = domain.lockoutMinutes ?? 30;
+              const isEditingLockout = editingLockoutId === domain.id;
 
               return (
                 <div
@@ -297,6 +421,84 @@ export function ConsolesClient({
                       </div>
                     </div>
                   </div>
+
+                  {/* Per-Console Failed Login Block Rule */}
+                  {isEditingLockout ? (
+                    <div className="rounded-xl border border-slate-300 bg-slate-50 p-3 space-y-2.5">
+                      <div className="text-[11px] font-mono font-bold uppercase text-slate-600">
+                        Wrong Login Attempts Before Block
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="number"
+                          min={1}
+                          max={50}
+                          value={editMaxAttempts}
+                          onChange={(e) =>
+                            setEditMaxAttempts(
+                              Math.max(1, Math.min(50, Number(e.target.value) || 1))
+                            )
+                          }
+                          className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#0b0f17]"
+                        />
+                        <span className="text-xs text-slate-500">
+                          attempts · block for
+                        </span>
+                        <select
+                          value={editLockoutMinutes}
+                          onChange={(e) =>
+                            setEditLockoutMinutes(Number(e.target.value))
+                          }
+                          className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-[#0b0f17]"
+                        >
+                          <option value={15}>15m</option>
+                          <option value={30}>30m</option>
+                          <option value={60}>1h</option>
+                          <option value={360}>6h</option>
+                          <option value={1440}>24h</option>
+                        </select>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={savingLockout}
+                          onClick={() => handleSaveLockout(domain)}
+                          className="rounded-lg bg-[#0b0f17] px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                        >
+                          {savingLockout ? "Saving..." : "Save Rule"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingLockoutId(null)}
+                          className="rounded-lg bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 text-slate-600">
+                        <ShieldBan className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                        Block user/IP after{" "}
+                        <strong className="font-mono text-[#0b0f17]">
+                          {maxAttempts}
+                        </strong>{" "}
+                        wrong attempts ({lockoutMins}m)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditMaxAttempts(maxAttempts);
+                          setEditLockoutMinutes(lockoutMins);
+                          setEditingLockoutId(domain.id);
+                        }}
+                        className="text-[11px] font-mono font-bold text-emerald-700 hover:underline cursor-pointer shrink-0"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  )}
 
                   {/* API Key Row */}
                   {hasApiKey ? (
@@ -447,31 +649,97 @@ export function ConsolesClient({
               );
             })}
 
-            {/* Available Empty Slot Cards */}
-            {Array.from({ length: remainingSlots }).map((_, idx) => (
+            {/* First-time Package Picker Card if no package selected yet */}
+            {!hasChosenPackage && (
               <button
-                key={`empty-slot-${idx}`}
                 type="button"
-                onClick={() => setAddModalOpen(true)}
-                className="group min-h-[196px] rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 hover:bg-emerald-50/50 hover:border-emerald-600 p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer"
+                onClick={handleClickAddConsole}
+                className="group min-h-[210px] rounded-2xl border-2 border-dashed border-slate-300 bg-white/80 hover:bg-emerald-50/50 hover:border-emerald-600 p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer"
               >
-                <div className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 group-hover:border-emerald-500 group-hover:bg-emerald-50 flex items-center justify-center text-slate-500 group-hover:text-emerald-700 transition-colors">
+                <div className="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 group-hover:border-emerald-500 group-hover:bg-emerald-50 flex items-center justify-center text-slate-500 group-hover:text-emerald-700 transition-colors">
                   <Plus className="w-5 h-5" />
                 </div>
                 <div className="mt-3 text-sm font-bold text-[#0b0f17]">
-                  Add Admin Console — Slot {quota.used + idx + 1} of{" "}
-                  {quota.limit}
+                  Add Your First Admin Console
                 </div>
                 <p className="mt-1 text-xs text-slate-500 max-w-xs">
-                  Register an admin console to monitor unusual IP addresses
-                  &amp; location anomalies.
+                  Choose a Starter (1 slot), Pro (4 slots), or Enterprise (6
+                  slots) package to get started.
                 </p>
               </button>
-            ))}
+            )}
+
+            {/* Available Empty Slot Cards for chosen package */}
+            {hasChosenPackage &&
+              Array.from({ length: remainingSlots }).map((_, idx) => (
+                <button
+                  key={`empty-slot-${idx}`}
+                  type="button"
+                  onClick={() => setAddModalOpen(true)}
+                  className="group min-h-[210px] rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 hover:bg-emerald-50/50 hover:border-emerald-600 p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer"
+                >
+                  <div className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 group-hover:border-emerald-500 group-hover:bg-emerald-50 flex items-center justify-center text-slate-500 group-hover:text-emerald-700 transition-colors">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                  <div className="mt-3 text-sm font-bold text-[#0b0f17]">
+                    Add Admin Console — Slot {quota.used + idx + 1} of{" "}
+                    {quota.limit}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500 max-w-xs">
+                    Register an admin console and set its wrong-login block
+                    threshold.
+                  </p>
+                </button>
+              ))}
+
+            {/* Add Extra Slot (+$19/mo) Card */}
+            {hasChosenPackage && (
+              <button
+                type="button"
+                onClick={() => setExtraSlotModalOpen(true)}
+                className="group min-h-[210px] rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/30 hover:bg-emerald-50/70 hover:border-emerald-600 p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer"
+              >
+                <div className="w-11 h-11 rounded-xl border border-emerald-200 bg-white flex items-center justify-center text-emerald-700 transition-colors">
+                  <PlusCircle className="w-5 h-5" />
+                </div>
+                <div className="mt-3 text-sm font-bold text-[#0b0f17]">
+                  Add Extra Admin Console Slot (+${EXTRA_SLOT_MONTHLY_PRICE}/mo)
+                </div>
+                <p className="mt-1 text-xs text-slate-600 max-w-xs">
+                  Unlock an additional slot immediately. Deducted together with
+                  your subscription on your next due date.
+                </p>
+              </button>
+            )}
           </div>
         </main>
       </div>
 
+      {/* Step 1: Choose Package Modal (No Payment Required Yet) */}
+      <SelectPackageModal
+        open={packageModalOpen}
+        tiers={initialTiers}
+        onClose={() => {
+          setPackageModalOpen(false);
+          setOpenAddAfterPackage(false);
+        }}
+        onSelected={(tier, nextQuota) => {
+          setQuota(nextQuota);
+          setPackageModalOpen(false);
+          showToast(
+            `${initialTiers[tier].name} selected (${nextQuota.limit} ${
+              nextQuota.limit === 1 ? "slot" : "slots"
+            }).`
+          );
+          if (openAddAfterPackage && nextQuota.remaining > 0) {
+            setOpenAddAfterPackage(false);
+            setAddModalOpen(true);
+          }
+          router.refresh();
+        }}
+      />
+
+      {/* Step 2: Add Admin Console Modal */}
       <AddDomainModal
         open={addModalOpen}
         quota={quota}
@@ -482,6 +750,79 @@ export function ConsolesClient({
           showToast(`Added ${newDomain.hostname} as an admin console.`);
         }}
       />
+
+      {/* Add Extra Slot Confirmation Modal ($19/mo on next due date) */}
+      {extraSlotModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl overflow-hidden border border-slate-200 bg-white text-[#0b0f17] shadow-2xl">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                  <PlusCircle className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-[#0b0f17]">
+                    Add Extra Admin Console Slot
+                  </h2>
+                  <p className="text-xs font-mono text-slate-500">
+                    +${EXTRA_SLOT_MONTHLY_PRICE}/month · Added to next renewal
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExtraSlotModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:text-[#0b0f17] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Expand your workspace from{" "}
+                <strong className="text-[#0b0f17]">{quota.limit}</strong> to{" "}
+                <strong className="text-emerald-700">{quota.limit + 1}</strong>{" "}
+                Admin Console slots immediately.
+              </p>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
+                <div className="font-bold text-[#0b0f17]">
+                  Billing Schedule: ${EXTRA_SLOT_MONTHLY_PRICE}/month per extra
+                  slot
+                </div>
+                <p>
+                  No charge right now—the ${EXTRA_SLOT_MONTHLY_PRICE} slot fee
+                  is automatically deducted together with your subscription on
+                  your next due date.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setExtraSlotModalOpen(false)}
+                  className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={addingSlot}
+                  onClick={handleConfirmAddExtraSlot}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {addingSlot ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <PlusCircle className="w-4 h-4 text-[#c8ff2e]" />
+                  )}
+                  Add 1 Slot (+${EXTRA_SLOT_MONTHLY_PRICE}/mo)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <SnippetModal
         domain={snippetDomain}
@@ -505,6 +846,8 @@ export function ConsolesClient({
         consoleHostname={subscribeTarget?.hostname}
         tiers={initialTiers}
         savedCards={initialPaymentMethods}
+        extraSlots={quota.extraSlots || 0}
+        initialTier={quota.selectedPlanTier || "pro"}
         onClose={() => setSubscribeTarget(null)}
         onSubscribed={async () => {
           const target = subscribeTarget;

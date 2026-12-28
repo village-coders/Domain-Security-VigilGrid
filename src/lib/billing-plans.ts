@@ -3,6 +3,30 @@ export type PlanTierKey = "starter" | "pro" | "enterprise";
 
 export const PLAN_TIER_ORDER: PlanTierKey[] = ["starter", "pro", "enterprise"];
 
+export const TIER_SLOT_LIMITS: Record<PlanTierKey, number> = {
+  starter: 1,
+  pro: 4,
+  enterprise: 6,
+};
+
+export const EXTRA_SLOT_MONTHLY_PRICE = 19;
+
+export function getTierSlotLimit(tier: PlanTierKey | null | undefined): number {
+  if (!tier) return 0;
+  return TIER_SLOT_LIMITS[tier] ?? 1;
+}
+
+export function calculateExtraSlotsCharge(
+  extraSlots: number,
+  cycle: BillingCycleKey
+): number {
+  const count = Math.max(0, Math.floor(Number(extraSlots) || 0));
+  if (count === 0) return 0;
+  return cycle === "yearly"
+    ? count * EXTRA_SLOT_MONTHLY_PRICE * 12
+    : count * EXTRA_SLOT_MONTHLY_PRICE;
+}
+
 export interface TierPricePair {
   monthlyPrice: number;
   yearlyPrice: number;
@@ -28,6 +52,7 @@ export interface BillingPlanConfig {
 export interface TierPlanBundle {
   tier: PlanTierKey;
   name: string;
+  slotLimit: number;
   tagline: string;
   badge?: string;
   highlighted?: boolean;
@@ -195,6 +220,7 @@ export function buildBillingTiers(
     result[tier] = {
       tier,
       name: meta.name,
+      slotLimit: TIER_SLOT_LIMITS[tier],
       tagline: meta.tagline,
       badge: meta.badge,
       highlighted: meta.highlighted,

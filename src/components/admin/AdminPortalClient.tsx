@@ -23,6 +23,8 @@ import {
   MapPin,
   Menu,
   X,
+  LifeBuoy,
+  Send,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ParticleField } from "@/components/ParticleField";
@@ -91,6 +93,26 @@ interface AdminNotificationItem {
   createdAt: string;
 }
 
+interface AdminTicketItem {
+  id: string;
+  ticketNumber: string;
+  requesterName: string;
+  requesterEmail: string;
+  subject: string;
+  category: string;
+  priority: string;
+  status: string;
+  source: string;
+  messages: Array<{
+    sender: string;
+    senderName: string;
+    body: string;
+    createdAt: string;
+  }>;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface AdminPortalClientProps {
   admin: {
     id: string;
@@ -117,9 +139,16 @@ interface AdminPortalClientProps {
   initialOnlineUserIds: string[];
   initialNotifications: AdminNotificationItem[];
   initialUnreadCount: number;
+  initialTickets: AdminTicketItem[];
 }
 
-type AdminTab = "overview" | "users" | "consoles" | "anomalies" | "pricing";
+type AdminTab =
+  | "overview"
+  | "users"
+  | "consoles"
+  | "anomalies"
+  | "tickets"
+  | "pricing";
 
 function formatTimeAgo(iso: string | null) {
   if (!iso) return "Never";
@@ -145,10 +174,19 @@ export function AdminPortalClient({
   initialOnlineUserIds,
   initialNotifications,
   initialUnreadCount,
+  initialTickets,
 }: AdminPortalClientProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Support Tickets state
+  const [tickets, setTickets] = useState<AdminTicketItem[]>(initialTickets);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
+    initialTickets[0]?.id || null
+  );
+  const [adminReply, setAdminReply] = useState("");
+  const [sendingAdminReply, setSendingAdminReply] = useState(false);
 
   // Live Presence & Notifications
   const [onlineUserIds, setOnlineUserIds] =
@@ -371,6 +409,39 @@ export function AdminPortalClient({
     }
   }
 
+  async function handleAdminTicketReply(
+    ticketId: string,
+    nextStatus?: string
+  ) {
+    if (!adminReply.trim() && !nextStatus) return;
+    setSendingAdminReply(true);
+    try {
+      const res = await fetch(`/api/support/tickets/${ticketId}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: adminReply.trim() || undefined,
+          status: nextStatus,
+          asAdmin: true,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ticket) {
+        setTickets((prev) =>
+          prev.map((t) => (t.id === data.ticket.id ? data.ticket : t))
+        );
+        setAdminReply("");
+        showToast(
+          nextStatus
+            ? `Ticket ${data.ticket.ticketNumber} marked ${nextStatus}.`
+            : `Reply sent to ${data.ticket.requesterEmail}.`
+        );
+      }
+    } finally {
+      setSendingAdminReply(false);
+    }
+  }
+
   async function handleAdminLogout() {
     await fetch("/api/admin/auth/logout", { method: "POST" });
     window.location.assign("/admin/login");
@@ -443,6 +514,12 @@ export function AdminPortalClient({
                   label: "System Anomalies",
                   icon: ShieldAlert,
                   badge: `${stats.totalAnomalies}`,
+                },
+                {
+                  id: "tickets",
+                  label: "Support Tickets",
+                  icon: LifeBuoy,
+                  badge: `${tickets.filter((t) => t.status === "open" || t.status === "in_progress").length}`,
                 },
                 {
                   id: "pricing",
@@ -544,7 +621,9 @@ export function AdminPortalClient({
                         ? "All Client Admin Consoles"
                         : activeTab === "anomalies"
                           ? "System-Wide Login Anomalies"
-                          : "Subscription Plans Pricing"}
+                          : activeTab === "tickets"
+                            ? "Client Support & AI Escalation Desk"
+                            : "Subscription Plans Pricing"}
                 </h1>
                 <span className="hidden sm:block h-4 w-px bg-slate-300" />
                 <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-800">
@@ -1009,6 +1088,170 @@ export function AdminPortalClient({
                   </table>
                 </div>
               </div>
+            </section>
+          )}
+
+          {/* Support Tickets Desk */}
+          {activeTab === "tickets" && (
+            <section className="space-y-4">
+              <div>
+                <h2 className="text-lg font-bold text-[#0b0f17]">
+                  Support Tickets &amp; Human Escalations ({tickets.length})
+                </h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Respond directly to client tickets and AI-to-human handoff
+                  requests.
+                </p>
+              </div>
+
+              {tickets.length === 0 ? (
+                <div className="glass-panel rounded-2xl p-10 text-center text-xs text-slate-500">
+                  No support tickets submitted yet.
+                </div>
+              ) : (
+                <div className="grid lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-5 space-y-2.5">
+                    {tickets.map((t) => {
+                      const active =
+                        (selectedTicketId || tickets[0]?.id) === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setSelectedTicketId(t.id)}
+                          className={`w-full text-left rounded-2xl border p-4 transition-all cursor-pointer ${
+                            active
+                              ? "border-[#0b0f17] bg-[#0b0f17] text-white"
+                              : "border-slate-200 bg-white text-[#0b0f17] hover:border-slate-400"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`font-mono text-[11px] font-bold ${
+                                active ? "text-[#c8ff2e]" : "text-emerald-700"
+                              }`}
+                            >
+                              {t.ticketNumber}
+                              {t.source === "ai_handoff" ? " · AI HANDOFF" : ""}
+                            </span>
+                            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-white/15 border border-current/20">
+                              {t.status.replace("_", " ")}
+                            </span>
+                          </div>
+                          <div className="mt-1.5 text-sm font-bold truncate">
+                            {t.subject}
+                          </div>
+                          <div
+                            className={`mt-1 text-[11px] font-mono truncate ${
+                              active ? "text-slate-300" : "text-slate-500"
+                            }`}
+                          >
+                            {t.requesterName} ({t.requesterEmail})
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {(() => {
+                    const activeTicket =
+                      tickets.find((t) => t.id === selectedTicketId) ||
+                      tickets[0];
+                    if (!activeTicket) return null;
+                    return (
+                      <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                        <div className="p-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <div className="font-mono text-xs font-bold text-emerald-700">
+                              {activeTicket.ticketNumber} ·{" "}
+                              {activeTicket.requesterEmail}
+                            </div>
+                            <h3 className="text-base font-bold text-[#0b0f17] mt-0.5">
+                              {activeTicket.subject}
+                            </h3>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {(["in_progress", "resolved", "closed"] as const).map(
+                              (st) => (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  disabled={sendingAdminReply}
+                                  onClick={() =>
+                                    handleAdminTicketReply(activeTicket.id, st)
+                                  }
+                                  className={`rounded-lg border px-2.5 py-1 text-[10px] font-mono font-bold uppercase cursor-pointer ${
+                                    activeTicket.status === st
+                                      ? "border-[#0b0f17] bg-[#0b0f17] text-white"
+                                      : "border-slate-300 bg-white text-slate-700 hover:border-[#0b0f17]"
+                                  }`}
+                                >
+                                  {st.replace("_", " ")}
+                                </button>
+                              )
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="p-5 space-y-3 max-h-[380px] overflow-y-auto bg-white">
+                          {activeTicket.messages.map((m, i) => (
+                            <div
+                              key={i}
+                              className={`rounded-xl p-3.5 text-xs leading-relaxed ${
+                                m.sender === "admin"
+                                  ? "bg-emerald-50 border border-emerald-200 ml-6"
+                                  : m.sender === "user"
+                                    ? "bg-slate-50 border border-slate-200 mr-6"
+                                    : "bg-slate-100 text-slate-500 italic"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between font-mono text-[10px] mb-1">
+                                <span className="font-bold text-[#0b0f17]">
+                                  {m.senderName}
+                                </span>
+                                <span className="text-slate-400">
+                                  {new Date(m.createdAt).toLocaleString()}
+                                </span>
+                              </div>
+                              <div className="whitespace-pre-wrap text-slate-700">
+                                {m.body}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            handleAdminTicketReply(activeTicket.id);
+                          }}
+                          className="p-4 border-t border-slate-200 bg-slate-50 flex items-center gap-2"
+                        >
+                          <input
+                            type="text"
+                            value={adminReply}
+                            onChange={(e) => setAdminReply(e.target.value)}
+                            placeholder="Reply as Human Security Engineer..."
+                            className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
+                          />
+                          <button
+                            type="submit"
+                            disabled={sendingAdminReply || !adminReply.trim()}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b0f17] px-4 py-2.5 text-xs font-mono font-bold uppercase text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                          >
+                            {sendingAdminReply ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Send className="w-3.5 h-3.5 text-[#c8ff2e]" />
+                            )}
+                            Reply
+                          </button>
+                        </form>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </section>
           )}
 

@@ -9,6 +9,8 @@ import { Invoice } from "@/models/Invoice";
 import { generateInvoiceNumber } from "@/lib/invoice-utils";
 import {
   addBillingInterval,
+  calculateExtraSlotsCharge,
+  EXTRA_SLOT_MONTHLY_PRICE,
   normalizeBillingCycle,
   normalizePlanTier,
 } from "@/lib/billing-plans";
@@ -36,6 +38,13 @@ export async function POST(request: NextRequest) {
         : "";
 
     await connectToDatabase();
+
+    const userDoc = await User.findById(session.userId)
+      .select("extraSlots")
+      .lean();
+    const extraSlots = Math.max(0, Number(userDoc?.extraSlots) || 0);
+    const extraCost = calculateExtraSlotsCharge(extraSlots, cycle);
+    const totalAmount = Number((plan.amount + extraCost).toFixed(2));
 
     let savedMethodDoc = null;
     let finalOrderId = "";
@@ -102,9 +111,12 @@ export async function POST(request: NextRequest) {
 
       const charged = await chargeVaultedCard({
         vaultTokenId: savedMethodDoc.vaultTokenId,
-        amount: plan.amount,
+        amount: totalAmount,
         currency: plan.currency,
-        description: plan.name,
+        description:
+          extraSlots > 0
+            ? `${plan.name} + ${extraSlots} Extra Slot${extraSlots === 1 ? "" : "s"}`
+            : plan.name,
         customId: `${session.userId}:${tier}:${cycle}`,
         isRecurring: false,
       });
@@ -128,6 +140,10 @@ export async function POST(request: NextRequest) {
     const now = new Date();
     const periodEnd = addBillingInterval(now, cycle);
 
+    await User.findByIdAndUpdate(session.userId, {
+      $set: { selectedPlanTier: tier },
+    });
+
     const subscription = await Subscription.findOneAndUpdate(
       { userId: session.userId },
       {
@@ -135,7 +151,7 @@ export async function POST(request: NextRequest) {
           planTier: tier,
           planName: plan.name,
           billingCycle: cycle,
-          amount: plan.amount,
+          amount: totalAmount,
           currency: plan.currency,
           status: "active",
           autoRenew: true,
@@ -159,6 +175,28 @@ export async function POST(request: NextRequest) {
       year: "numeric",
     })}`;
 
+    const invoiceItems = [
+      {
+        description: `${plan.name} (Auto-Renewing Subscription)`,
+        quantity: 1,
+        unitPrice: plan.amount,
+        amount: plan.amount,
+      },
+    ];
+
+    if (extraSlots > 0 && extraCost > 0) {
+      const unitSlotPrice =
+        cycle === "yearly"
+          ? EXTRA_SLOT_MONTHLY_PRICE * 12
+          : EXTRA_SLOT_MONTHLY_PRICE;
+      invoiceItems.push({
+        description: `Extra Admin Console Slots (${cycle === "yearly" ? "Yearly" : "Monthly"})`,
+        quantity: extraSlots,
+        unitPrice: unitSlotPrice,
+        amount: extraCost,
+      });
+    }
+
     await Invoice.create({
       userId: session.userId,
       invoiceNumber: generateInvoiceNumber(),
@@ -168,17 +206,10 @@ export async function POST(request: NextRequest) {
       dueDate: now,
       status: "paid",
       currency: plan.currency,
-      items: [
-        {
-          description: `${plan.name} (Auto-Renewing Subscription)`,
-          quantity: 1,
-          unitPrice: plan.amount,
-          amount: plan.amount,
-        },
-      ],
-      subtotal: plan.amount,
+      items: invoiceItems,
+      subtotal: totalAmount,
       tax: 0,
-      total: plan.amount,
+      total: totalAmount,
       paymentMethod: paymentLabel,
       notes: `Paid by card (Ref ${finalOrderId}). Auto-renews on ${periodEnd.toLocaleDateString("en-US")}.`,
     });

@@ -5,9 +5,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Domain } from "@/models/Domain";
 import { PaymentMethod } from "@/models/PaymentMethod";
-import { Subscription } from "@/models/Subscription";
-import { MAX_DOMAINS_PER_USER } from "@/lib/domain-utils";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
+import { getUserConsoleQuota } from "@/lib/quota";
 import {
   normalizeBillingCycle,
   normalizePlanTier,
@@ -33,7 +32,7 @@ export default async function ApiKeysPage({
 
   await connectToDatabase();
 
-  const [userDoc, domainDocs, methodDocs, subscriptionDoc, billing, isAdmin] =
+  const [userDoc, domainDocs, methodDocs, quota, billing, isAdmin] =
     await Promise.all([
       User.findById(session.userId)
         .select("name email organization lastLoginIp lastLoginAt")
@@ -42,7 +41,7 @@ export default async function ApiKeysPage({
       PaymentMethod.find({ userId: session.userId })
         .sort({ isDefault: -1, createdAt: -1 })
         .lean(),
-      Subscription.findOne({ userId: session.userId }).lean(),
+      getUserConsoleQuota(session.userId),
       getLiveBillingSettings(),
       isAdminUser(session.userId, session.email),
     ]);
@@ -51,11 +50,7 @@ export default async function ApiKeysPage({
     redirect("/login");
   }
 
-  const hasActiveSubscription = Boolean(
-    subscriptionDoc &&
-      subscriptionDoc.status === "active" &&
-      new Date(subscriptionDoc.currentPeriodEnd).getTime() > Date.now()
-  );
+  const hasActiveSubscription = quota.hasActiveSubscription;
 
   const domains = domainDocs.map((d) => ({
     id: d._id.toString(),
@@ -96,16 +91,16 @@ export default async function ApiKeysPage({
           ? userDoc.lastLoginAt.toISOString()
           : null,
       }}
-      quota={{
-        used: domains.length,
-        limit: MAX_DOMAINS_PER_USER,
-        remaining: Math.max(0, MAX_DOMAINS_PER_USER - domains.length),
-      }}
+      quota={quota}
       initialDomains={domains}
       initialTiers={billing.tiers}
       initialPaymentMethods={paymentMethods}
       hasActiveSubscription={hasActiveSubscription}
-      initialPlanTier={initialPlanTier}
+      initialPlanTier={
+        resolvedParams?.plan
+          ? initialPlanTier
+          : quota.selectedPlanTier || "pro"
+      }
       initialBillingCycle={initialBillingCycle}
       openCheckoutOnLoad={openCheckoutOnLoad && !hasActiveSubscription}
       isAdmin={isAdmin}

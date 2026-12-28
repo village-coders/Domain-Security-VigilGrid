@@ -12,6 +12,7 @@ import {
   Receipt,
   BookOpen,
   Settings,
+  LifeBuoy,
   LogOut,
   X,
 } from "lucide-react";
@@ -53,7 +54,7 @@ export function ClientSidebar({
       href: "/dashboard/consoles",
       label: "Admin Consoles",
       icon: Globe,
-      badge: `${quota.used}/${quota.limit}`,
+      badge: `${quota.used}/${quota.limit > 0 ? quota.limit : 1}`,
     },
     {
       href: "/dashboard/anomalies",
@@ -76,6 +77,11 @@ export function ClientSidebar({
       href: "/dashboard/invoices",
       label: "Invoices & Billing",
       icon: Receipt,
+    },
+    {
+      href: "/dashboard/support",
+      label: "Support Tickets",
+      icon: LifeBuoy,
     },
     {
       href: "/dashboard/settings",

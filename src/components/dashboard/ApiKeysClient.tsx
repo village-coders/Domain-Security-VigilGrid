@@ -12,6 +12,7 @@ import {
   Receipt,
   BookOpen,
   Settings,
+  LifeBuoy,
   LogOut,
   Eye,
   EyeOff,
@@ -238,6 +239,15 @@ export function ApiKeysClient({
               <span className="inline-flex items-center gap-3">
                 <Receipt className="w-4 h-4 text-slate-500" />
                 Invoices &amp; Billing
+              </span>
+            </Link>
+            <Link
+              href="/dashboard/support"
+              className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:text-[#0b0f17] hover:bg-slate-100 transition-all"
+            >
+              <span className="inline-flex items-center gap-3">
+                <LifeBuoy className="w-4 h-4 text-slate-500" />
+                Support Tickets
               </span>
             </Link>
             <Link
@@ -549,6 +559,7 @@ export function ApiKeysClient({
         consoleHostname={subscribeTarget?.hostname}
         tiers={initialTiers}
         savedCards={initialPaymentMethods}
+        extraSlots={quota.extraSlots || 0}
         initialTier={initialPlanTier}
         initialCycle={initialBillingCycle}
         onClose={() => {

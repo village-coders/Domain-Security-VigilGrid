@@ -13,6 +13,8 @@ export interface IDomain extends Document {
   sensitivity: DomainSensitivity;
   status: DomainStatus;
   apiKey?: string;
+  maxFailedAttempts: number;
+  lockoutMinutes: number;
   verificationToken: string;
   verified: boolean;
   verificationMethod?: VerificationMethod | null;
@@ -64,6 +66,18 @@ const DomainSchema = new Schema<IDomain>(
       unique: true,
       sparse: true,
       index: true,
+    },
+    maxFailedAttempts: {
+      type: Number,
+      default: 5,
+      min: 1,
+      max: 50,
+    },
+    lockoutMinutes: {
+      type: Number,
+      default: 30,
+      min: 5,
+      max: 1440,
     },
     verificationToken: {
       type: String,

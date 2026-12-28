@@ -15,6 +15,8 @@ export interface IUser extends Document {
   termsAccepted: boolean;
   termsAcceptedAt?: Date | null;
   termsVersion?: string;
+  selectedPlanTier?: "starter" | "pro" | "enterprise" | null;
+  extraSlots: number;
   paypalCustomerId?: string;
   resetPasswordTokenHash?: string | null;
   resetPasswordExpiresAt?: Date | null;
@@ -92,6 +94,16 @@ const UserSchema = new Schema<IUser>(
     termsVersion: {
       type: String,
       default: "",
+    },
+    selectedPlanTier: {
+      type: String,
+      enum: ["starter", "pro", "enterprise", null],
+      default: null,
+    },
+    extraSlots: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     paypalCustomerId: {
       type: String,

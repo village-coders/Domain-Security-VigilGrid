@@ -1,5 +1,4 @@
 import React from "react";
-import Image from "next/image";
 
 interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
@@ -12,46 +11,31 @@ export function BrandLogo({
   showTagline = false,
   inverted = false,
 }: BrandLogoProps) {
-  const iconDim = size === "sm" ? 32 : size === "lg" ? 44 : 38;
-  const textSize =
-    size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg";
+  const heightClass =
+    size === "sm" ? "h-8" : size === "lg" ? "h-12" : "h-10";
 
   return (
-    <div className="inline-flex items-center gap-3 select-none">
-      <div
-        style={{ width: iconDim, height: iconDim }}
-        className="relative shrink-0 overflow-hidden rounded-xl border border-slate-900/15 bg-[#08090a] shadow-sm"
-      >
-        <Image
-          src="/accessguard-logo.png"
-          alt="AccessGuard Logo"
-          width={iconDim}
-          height={iconDim}
-          priority
-          className="h-full w-full object-cover"
-        />
-      </div>
-      <div className="flex flex-col leading-none">
+    <div className="inline-flex flex-col items-start select-none">
+      {/* Unified single-color icon + wordmark logo image */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={
+          inverted
+            ? "/accessguard-logo-full-white.svg"
+            : "/accessguard-logo-full.svg"
+        }
+        alt="AccessGuard"
+        className={`${heightClass} w-auto block object-contain`}
+      />
+      {showTagline && (
         <span
-          className={`${textSize} font-bold tracking-tight ${
-            inverted ? "text-white" : "text-[#0b0f17]"
+          className={`text-[10px] font-mono uppercase tracking-[0.18em] mt-1 pl-0.5 ${
+            inverted ? "text-slate-400" : "text-slate-500"
           }`}
         >
-          Access
-          <span className={inverted ? "text-[#c8ff2e]" : "text-emerald-700"}>
-            Guard
-          </span>
+          Domain Security Portal
         </span>
-        {showTagline && (
-          <span
-            className={`text-[10px] font-mono uppercase tracking-[0.18em] mt-1 ${
-              inverted ? "text-slate-400" : "text-slate-500"
-            }`}
-          >
-            Domain Security Portal
-          </span>
-        )}
-      </div>
+      )}
     </div>
   );
 }

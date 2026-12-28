@@ -4,7 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Domain } from "@/models/Domain";
 import { LoginEvent } from "@/models/LoginEvent";
-import { MAX_DOMAINS_PER_USER } from "@/lib/domain-utils";
+import { getUserConsoleQuota } from "@/lib/quota";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 
 export const dynamic = "force-dynamic";
@@ -17,23 +17,30 @@ export default async function DashboardPage() {
 
   await connectToDatabase();
 
-  const [userDoc, domainDocs, eventDocs, totalAnomalies, openHighRiskCount] =
-    await Promise.all([
-      User.findById(session.userId)
-        .select("name email organization lastLoginIp lastLoginAt")
-        .lean(),
-      Domain.find({ userId: session.userId }).sort({ createdAt: -1 }).lean(),
-      LoginEvent.find({ userId: session.userId })
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .lean(),
-      LoginEvent.countDocuments({ userId: session.userId, isAnomalous: true }),
-      LoginEvent.countDocuments({
-        userId: session.userId,
-        status: "open",
-        severity: { $in: ["high", "critical"] },
-      }),
-    ]);
+  const [
+    userDoc,
+    domainDocs,
+    eventDocs,
+    totalAnomalies,
+    openHighRiskCount,
+    quota,
+  ] = await Promise.all([
+    User.findById(session.userId)
+      .select("name email organization lastLoginIp lastLoginAt")
+      .lean(),
+    Domain.find({ userId: session.userId }).sort({ createdAt: -1 }).lean(),
+    LoginEvent.find({ userId: session.userId })
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean(),
+    LoginEvent.countDocuments({ userId: session.userId, isAnomalous: true }),
+    LoginEvent.countDocuments({
+      userId: session.userId,
+      status: "open",
+      severity: { $in: ["high", "critical"] },
+    }),
+    getUserConsoleQuota(session.userId),
+  ]);
 
   if (!userDoc) {
     redirect("/login");
@@ -83,12 +90,6 @@ export default async function DashboardPage() {
     status: e.status,
     createdAt: e.createdAt.toISOString(),
   }));
-
-  const quota = {
-    used: domains.length,
-    limit: MAX_DOMAINS_PER_USER,
-    remaining: Math.max(0, MAX_DOMAINS_PER_USER - domains.length),
-  };
 
   return (
     <DashboardClient

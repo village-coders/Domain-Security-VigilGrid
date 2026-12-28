@@ -15,6 +15,8 @@ export interface DomainItem {
   sensitivity: "balanced" | "strict" | "paranoid";
   status: "active" | "paused";
   apiKey: string;
+  maxFailedAttempts?: number;
+  lockoutMinutes?: number;
   verificationToken: string;
   verified: boolean;
   verificationMethod?: "dns_txt" | "meta_tag" | null;
@@ -47,6 +49,9 @@ export interface QuotaInfo {
   used: number;
   limit: number;
   remaining: number;
+  baseSlots?: number;
+  extraSlots?: number;
+  selectedPlanTier?: "starter" | "pro" | "enterprise" | null;
 }
 
 export interface PaymentMethodItem {

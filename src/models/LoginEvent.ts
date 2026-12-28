@@ -17,6 +17,8 @@ export interface ILoginEvent extends Document {
   riskScore: number;
   severity: AlertSeverity;
   isAnomalous: boolean;
+  outcome: "success" | "failed";
+  blocked: boolean;
   reasons: string[];
   status: AlertStatus;
   createdAt: Date;
@@ -86,6 +88,16 @@ const LoginEventSchema = new Schema<ILoginEvent>(
       default: "low",
     },
     isAnomalous: {
+      type: Boolean,
+      default: false,
+    },
+    outcome: {
+      type: String,
+      enum: ["success", "failed"],
+      default: "success",
+      index: true,
+    },
+    blocked: {
       type: Boolean,
       default: false,
     },

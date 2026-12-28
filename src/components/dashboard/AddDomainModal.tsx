@@ -50,6 +50,8 @@ export function AddDomainModal({
   const [sensitivity, setSensitivity] = useState<
     "balanced" | "strict" | "paranoid"
   >("strict");
+  const [maxFailedAttempts, setMaxFailedAttempts] = useState<number>(5);
+  const [lockoutMinutes, setLockoutMinutes] = useState<number>(30);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -73,6 +75,8 @@ export function AddDomainModal({
           label,
           environment,
           sensitivity,
+          maxFailedAttempts,
+          lockoutMinutes,
         }),
       });
 
@@ -88,6 +92,8 @@ export function AddDomainModal({
       setLabel("");
       setEnvironment("admin");
       setSensitivity("strict");
+      setMaxFailedAttempts(5);
+      setLockoutMinutes(30);
       setLoading(false);
       onClose();
     } catch {
@@ -229,6 +235,79 @@ export function AddDomainModal({
                 );
               })}
             </div>
+          </div>
+
+          {/* Per-Console Failed Login Attempt Lockout Rule */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+            <div className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-600">
+              Brute-Force Block Threshold (Per User / IP)
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="max-failed-attempts"
+                  className="block text-[11px] font-semibold text-slate-600"
+                >
+                  Wrong Attempts Before Block
+                </label>
+                <div className="flex items-center gap-1.5">
+                  {[3, 5, 10].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setMaxFailedAttempts(n)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border cursor-pointer ${
+                        maxFailedAttempts === n
+                          ? "border-[#0b0f17] bg-[#0b0f17] text-white"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-[#0b0f17]"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <input
+                    id="max-failed-attempts"
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={maxFailedAttempts}
+                    onChange={(e) =>
+                      setMaxFailedAttempts(
+                        Math.max(1, Math.min(50, Number(e.target.value) || 1))
+                      )
+                    }
+                    className="w-16 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="lockout-minutes"
+                  className="block text-[11px] font-semibold text-slate-600"
+                >
+                  Block Duration
+                </label>
+                <select
+                  id="lockout-minutes"
+                  value={lockoutMinutes}
+                  onChange={(e) => setLockoutMinutes(Number(e.target.value))}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
+                >
+                  <option value={15}>15 minutes</option>
+                  <option value={30}>30 minutes</option>
+                  <option value={60}>1 hour</option>
+                  <option value={360}>6 hours</option>
+                  <option value={1440}>24 hours</option>
+                </select>
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Blocks any user or IP address after{" "}
+              <strong className="text-[#0b0f17]">{maxFailedAttempts}</strong>{" "}
+              wrong credential attempts within{" "}
+              <strong className="text-[#0b0f17]">{lockoutMinutes} min</strong>.
+            </p>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">

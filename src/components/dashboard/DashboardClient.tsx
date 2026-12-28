@@ -140,18 +140,22 @@ export function DashboardClient({
                   {initialQuota.used}
                 </span>
                 <span className="text-sm font-mono text-slate-500">
-                  / {initialQuota.limit} slots
+                  / {initialQuota.limit > 0 ? initialQuota.limit : 1}{" "}
+                  {(initialQuota.limit > 0 ? initialQuota.limit : 1) === 1
+                    ? "slot"
+                    : "slots"}
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-4 gap-1.5">
-                {Array.from({ length: initialQuota.limit }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`h-1.5 rounded-full ${
-                      i < initialQuota.used ? "bg-emerald-600" : "bg-slate-200"
-                    }`}
-                  />
-                ))}
+              <div className="mt-3 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all"
+                  style={{
+                    width:
+                      initialQuota.limit > 0
+                        ? `${Math.min(100, Math.round((initialQuota.used / initialQuota.limit) * 100))}%`
+                        : "0%",
+                  }}
+                />
               </div>
             </Link>
 

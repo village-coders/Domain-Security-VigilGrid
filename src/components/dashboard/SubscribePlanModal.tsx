@@ -12,6 +12,8 @@ import {
   KeyRound,
 } from "lucide-react";
 import {
+  calculateExtraSlotsCharge,
+  EXTRA_SLOT_MONTHLY_PRICE,
   PLAN_TIER_ORDER,
   type BillingCycleKey,
   type PlanTierKey,
@@ -28,6 +30,7 @@ interface SubscribePlanModalProps {
   consoleHostname?: string;
   tiers: Record<PlanTierKey, TierPlanBundle>;
   savedCards: PaymentMethodItem[];
+  extraSlots?: number;
   initialTier?: PlanTierKey;
   initialCycle?: BillingCycleKey;
   onClose: () => void;
@@ -39,6 +42,7 @@ export function SubscribePlanModal({
   consoleHostname,
   tiers,
   savedCards,
+  extraSlots = 0,
   initialTier = "pro",
   initialCycle = "monthly",
   onClose,
@@ -55,6 +59,8 @@ export function SubscribePlanModal({
 
   const bundle = tiers[selectedTier];
   const plan = bundle[selectedCycle];
+  const extraCost = calculateExtraSlotsCharge(extraSlots, selectedCycle);
+  const totalAmount = Number((plan.amount + extraCost).toFixed(2));
   const defaultCard =
     savedCards.find((c) => c.isDefault) || savedCards[0] || null;
 
@@ -113,7 +119,9 @@ export function SubscribePlanModal({
                   ? consoleHostname
                     ? `Connect ${consoleHostname} to your backend with live telemetry`
                     : "Choose a plan to generate live API keys for your admin consoles"
-                  : `${plan.name} · $${plan.amount}/${
+                  : `${plan.name}${
+                      extraSlots > 0 ? ` + ${extraSlots} Extra Slot(s)` : ""
+                    } · $${totalAmount}/${
                       selectedCycle === "yearly" ? "year" : "month"
                     }`}
               </p>
@@ -291,6 +299,14 @@ export function SubscribePlanModal({
                 <div className="text-xs text-slate-600">
                   Selected:{" "}
                   <strong className="text-[#0b0f17]">{plan.name}</strong>
+                  {extraSlots > 0 && (
+                    <span>
+                      {" "}
+                      + {extraSlots} extra{" "}
+                      {extraSlots === 1 ? "slot" : "slots"} ($
+                      {EXTRA_SLOT_MONTHLY_PRICE}/mo each)
+                    </span>
+                  )}
                   {defaultCard && (
                     <span>
                       {" "}
@@ -315,7 +331,7 @@ export function SubscribePlanModal({
                           <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
                           <>
-                            Pay ${plan.amount} &amp; Generate Key
+                            Pay ${totalAmount} &amp; Generate Key
                             <ArrowRight className="w-3.5 h-3.5" />
                           </>
                         )}
@@ -334,7 +350,7 @@ export function SubscribePlanModal({
                       onClick={() => setStep("card")}
                       className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 transition-colors cursor-pointer"
                     >
-                      Continue to Payment — ${plan.amount}/
+                      Continue to Payment — ${totalAmount}/
                       {selectedCycle === "yearly" ? "yr" : "mo"}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -360,7 +376,7 @@ export function SubscribePlanModal({
                 mode="subscribe"
                 planTier={selectedTier}
                 billingCycle={selectedCycle}
-                submitLabel={`Pay $${plan.amount} & Generate API Key`}
+                submitLabel={`Pay $${totalAmount} & Generate API Key`}
                 onSuccess={({ subscription: sub }) => {
                   if (sub) {
                     setStep("plans");

@@ -5,9 +5,8 @@ import { User } from "@/models/User";
 import { Domain } from "@/models/Domain";
 import { LoginEvent } from "@/models/LoginEvent";
 import { PaymentMethod } from "@/models/PaymentMethod";
-import { Subscription } from "@/models/Subscription";
-import { MAX_DOMAINS_PER_USER } from "@/lib/domain-utils";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
+import { getUserConsoleQuota } from "@/lib/quota";
 import { ConsolesClient } from "@/components/dashboard/ConsolesClient";
 
 export const dynamic = "force-dynamic";
@@ -20,29 +19,23 @@ export default async function AdminConsolesPage() {
 
   await connectToDatabase();
 
-  const [
-    userDoc,
-    domainDocs,
-    openAlertsCount,
-    methodDocs,
-    subscriptionDoc,
-    billing,
-  ] = await Promise.all([
-    User.findById(session.userId)
-      .select("name email organization lastLoginIp lastLoginAt")
-      .lean(),
-    Domain.find({ userId: session.userId }).sort({ createdAt: -1 }).lean(),
-    LoginEvent.countDocuments({
-      userId: session.userId,
-      status: "open",
-      severity: { $in: ["high", "critical"] },
-    }),
-    PaymentMethod.find({ userId: session.userId })
-      .sort({ isDefault: -1, createdAt: -1 })
-      .lean(),
-    Subscription.findOne({ userId: session.userId }).lean(),
-    getLiveBillingSettings(),
-  ]);
+  const [userDoc, domainDocs, openAlertsCount, methodDocs, quota, billing] =
+    await Promise.all([
+      User.findById(session.userId)
+        .select("name email organization lastLoginIp lastLoginAt")
+        .lean(),
+      Domain.find({ userId: session.userId }).sort({ createdAt: -1 }).lean(),
+      LoginEvent.countDocuments({
+        userId: session.userId,
+        status: "open",
+        severity: { $in: ["high", "critical"] },
+      }),
+      PaymentMethod.find({ userId: session.userId })
+        .sort({ isDefault: -1, createdAt: -1 })
+        .lean(),
+      getUserConsoleQuota(session.userId),
+      getLiveBillingSettings(),
+    ]);
 
   if (!userDoc) {
     redirect("/login");
@@ -56,6 +49,8 @@ export default async function AdminConsolesPage() {
     sensitivity: d.sensitivity,
     status: d.status,
     apiKey: d.apiKey || "",
+    maxFailedAttempts: d.maxFailedAttempts ?? 5,
+    lockoutMinutes: d.lockoutMinutes ?? 30,
     verificationToken: d.verificationToken,
     verified: Boolean(d.verified),
     verificationMethod: d.verificationMethod ?? null,
@@ -75,12 +70,6 @@ export default async function AdminConsolesPage() {
     createdAt: m.createdAt.toISOString(),
   }));
 
-  const hasActiveSubscription = Boolean(
-    subscriptionDoc &&
-      subscriptionDoc.status === "active" &&
-      new Date(subscriptionDoc.currentPeriodEnd).getTime() > Date.now()
-  );
-
   return (
     <ConsolesClient
       user={{
@@ -94,13 +83,9 @@ export default async function AdminConsolesPage() {
           : null,
       }}
       initialDomains={domains}
-      initialQuota={{
-        used: domains.length,
-        limit: MAX_DOMAINS_PER_USER,
-        remaining: Math.max(0, MAX_DOMAINS_PER_USER - domains.length),
-      }}
+      initialQuota={quota}
       openAlertsCount={openAlertsCount}
-      hasActiveSubscription={hasActiveSubscription}
+      hasActiveSubscription={quota.hasActiveSubscription}
       initialTiers={billing.tiers}
       initialPaymentMethods={paymentMethods}
     />

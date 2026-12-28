@@ -8,6 +8,7 @@ import { LoginEvent } from "@/models/LoginEvent";
 import { Subscription } from "@/models/Subscription";
 import { Invoice } from "@/models/Invoice";
 import { AdminNotification } from "@/models/AdminNotification";
+import { SupportTicket } from "@/models/SupportTicket";
 import { getLiveBillingSettings } from "@/lib/billing-settings";
 import { AdminPortalClient } from "@/components/admin/AdminPortalClient";
 
@@ -34,6 +35,7 @@ export default async function StandaloneAdminPage() {
     paidInvoices,
     notificationDocs,
     unreadNotifications,
+    ticketDocs,
   ] = await Promise.all([
     Admin.findById(adminSession.adminId)
       .select("name email role lastLoginIp lastLoginAt")
@@ -60,6 +62,7 @@ export default async function StandaloneAdminPage() {
     Invoice.find({ status: "paid" }).select("total").lean(),
     AdminNotification.find({}).sort({ createdAt: -1 }).limit(30).lean(),
     AdminNotification.countDocuments({ read: false }),
+    SupportTicket.find({}).sort({ updatedAt: -1 }).limit(50).lean(),
   ]);
 
   if (!adminDoc) {
@@ -179,6 +182,26 @@ export default async function StandaloneAdminPage() {
     createdAt: new Date(n.createdAt).toISOString(),
   }));
 
+  const initialTickets = ticketDocs.map((t) => ({
+    id: t._id.toString(),
+    ticketNumber: t.ticketNumber,
+    requesterName: t.requesterName,
+    requesterEmail: t.requesterEmail,
+    subject: t.subject,
+    category: t.category,
+    priority: t.priority,
+    status: t.status,
+    source: t.source,
+    messages: (t.messages || []).map((m) => ({
+      sender: m.sender,
+      senderName: m.senderName,
+      body: m.body,
+      createdAt: new Date(m.createdAt).toISOString(),
+    })),
+    createdAt: new Date(t.createdAt).toISOString(),
+    updatedAt: new Date(t.updatedAt).toISOString(),
+  }));
+
   return (
     <AdminPortalClient
       admin={{
@@ -206,6 +229,7 @@ export default async function StandaloneAdminPage() {
       initialOnlineUserIds={initialOnlineIds}
       initialNotifications={initialNotifications}
       initialUnreadCount={unreadNotifications}
+      initialTickets={initialTickets}
     />
   );
 }
