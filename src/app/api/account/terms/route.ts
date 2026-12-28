@@ -4,7 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 
 export const runtime = "nodejs";
-export const CURRENT_TERMS_VERSION = "1.0";
+const CURRENT_TERMS_VERSION = "1.0";
 
 export async function POST() {
   try {
