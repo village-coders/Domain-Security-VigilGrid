@@ -25,10 +25,10 @@ export function SiteHeader({ isAuthenticated }: SiteHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-      <div className="max-w-[1380px] mx-auto px-6 h-16 flex items-center justify-between">
+      <div className="max-w-[1380px] mx-auto px-6 h-24 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <Link href="/" className="hover:opacity-90 transition-opacity">
-            <BrandLogo size="sm" />
+            <BrandLogo size="md" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-1 border-l border-slate-200 pl-6">

@@ -13,9 +13,9 @@ export const metadata: Metadata = {
   description:
     "Enterprise-grade domain security portal that detects unusual logins from unrecognized IP addresses, foreign locations, and impossible-travel patterns.",
   icons: {
-    icon: [{ url: "/accessguard-icon.svg?v=4", type: "image/svg+xml" }],
-    shortcut: [{ url: "/accessguard-icon.svg?v=4", type: "image/svg+xml" }],
-    apple: [{ url: "/accessguard-icon.svg?v=4", type: "image/svg+xml" }],
+    icon: [{ url: "/accessguard-logo.png?v=9", type: "image/png" }],
+    shortcut: [{ url: "/accessguard-logo.png?v=9", type: "image/png" }],
+    apple: [{ url: "/accessguard-logo.png?v=9", type: "image/png" }],
   },
 };
 

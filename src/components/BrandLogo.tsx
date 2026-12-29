@@ -12,21 +12,24 @@ export function BrandLogo({
   inverted = false,
 }: BrandLogoProps) {
   const heightClass =
-    size === "sm" ? "h-10" : size === "lg" ? "h-14" : "h-12";
+    size === "sm" ? "h-16" : size === "lg" ? "h-28" : "h-20";
 
   return (
     <div className="inline-flex flex-col items-start select-none">
-      {/* Unified single-color icon + wordmark logo image */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={
+      <div
+        className={
           inverted
-            ? "/accessguard-logo-full-white.svg?v=7"
-            : "/accessguard-logo-full.svg?v=7"
+            ? "inline-flex items-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm"
+            : "inline-flex items-center"
         }
-        alt="AccessGuard"
-        className={`${heightClass} w-auto block object-contain`}
-      />
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/accessguard-logo.png?v=9"
+          alt="AccessGuard — Domain Security"
+          className={`${heightClass} w-auto block object-contain`}
+        />
+      </div>
       {showTagline && (
         <span
           className={`text-[10px] font-mono uppercase tracking-[0.18em] mt-1 pl-0.5 ${
