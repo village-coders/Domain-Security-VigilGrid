@@ -113,7 +113,7 @@ if (verdict.blocked || verdict.severity === "critical") {
                 Admin Console Integration — {domain.hostname}
               </h2>
               <p className="text-xs font-mono text-slate-500">
-                Stream real login events to AccessGuard&apos;s anomaly engine
+                Stream real login events to Access Guards&apos;s anomaly engine
               </p>
             </div>
           </div>

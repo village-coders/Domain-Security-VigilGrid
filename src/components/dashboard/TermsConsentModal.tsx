@@ -80,7 +80,7 @@ export function TermsConsentModal({ initialOpen }: TermsConsentModalProps) {
                 Terms &amp; Conditions and Privacy Policy
               </h2>
               <p className="text-xs font-mono text-slate-500">
-                Please review and accept to continue using AccessGuard
+                Please review and accept to continue using Access Guards
               </p>
             </div>
           </div>
@@ -107,7 +107,7 @@ export function TermsConsentModal({ initialOpen }: TermsConsentModalProps) {
               <p>
                 You confirm that you own or hold explicit authorization to
                 monitor authentication activity for every Admin Console you
-                register in AccessGuard.
+                register in Access Guards.
               </p>
             </div>
 
@@ -138,7 +138,7 @@ export function TermsConsentModal({ initialOpen }: TermsConsentModalProps) {
                 4. Privacy &amp; Telemetry Data
               </h3>
               <p>
-                AccessGuard processes login IP addresses, resolved geolocation,
+                Access Guards processes login IP addresses, resolved geolocation,
                 and device metadata strictly to detect anomalies, send security
                 alerts, and maintain your encrypted audit ledger. We never sell
                 your data.

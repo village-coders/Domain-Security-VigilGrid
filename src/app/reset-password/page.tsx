@@ -224,7 +224,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell
       title="Set a new password"
-      subtitle="Choose a strong password for your AccessGuard operator account."
+      subtitle="Choose a strong password for your Access Guards operator account."
       footer={
         <>
           Need a new reset link?{" "}

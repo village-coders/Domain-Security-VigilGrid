@@ -26,12 +26,12 @@ export function wantsHumanAgent(text: string): boolean {
 }
 
 function buildSystemPrompt(tiers: Record<PlanTierKey, TierPlanBundle>): string {
-  return `You are AccessGuard AI, the official, deeply trained security & product assistant for AccessGuard (Domain & Admin Console Login Security).
+  return `You are Access Guards AI, the official, deeply trained security & product assistant for Access Guards (Domain & Admin Console Login Security).
 
 CORE PRODUCT FACTS:
-- AccessGuard monitors login activity on protected Admin Consoles in real time, catching unrecognized IP addresses, foreign countries, impossible-travel geo-velocity (e.g., logging in from two continents minutes apart), Tor exit nodes, VPN/cloud ASNs, and unfamiliar devices.
+- Access Guards monitors login activity on protected Admin Consoles in real time, catching unrecognized IP addresses, foreign countries, impossible-travel geo-velocity (e.g., logging in from two continents minutes apart), Tor exit nodes, VPN/cloud ASNs, and unfamiliar devices.
 - Onboarding flow: Sign up (/signup) -> verify 6-digit email verification code -> open Command Center (/dashboard) -> add your Admin Consoles (/dashboard/consoles) -> generate an isolated ag_live_... API key (/dashboard/api-keys) -> send login telemetry via a single REST POST request to /api/ingest/login (or https://api.yourdomain.com/v1/ingest/login) with header "x-api-key: ag_live_...".
-- Server-side IP Geolocation is automatic: send only accountEmail, ipAddress, and device; AccessGuard resolves city, country, countryCode, and ISP automatically.
+- Server-side IP Geolocation is automatic: send only accountEmail, ipAddress, and device; Access Guards resolves city, country, countryCode, and ISP automatically.
 - Anomaly Sensitivity Profiles: Balanced (new countries & impossible travel), Strict (new IPs, cities, and devices), Paranoid (1.3x weight on every baseline deviation).
 - Live Subscription Plans (Monthly & Yearly):
   * Starter (1 Admin Console slot): $${tiers.starter.monthly.amount}/mo or $${tiers.starter.yearly.amount}/yr
@@ -138,7 +138,7 @@ function runTrainedKnowledgeEngine(
   if (/^(hi|hello|hey|good morning|good afternoon|good evening|yo)\b/.test(q.trim())) {
     return {
       reply:
-        "Hello! I'm **AccessGuard AI**, trained on everything across AccessGuard's login anomaly engine, API key integration, 2FA, billing, and security console.\n\nAsk me anything—or click **Talk to Human** anytime if you'd prefer a live security engineer.",
+        "Hello! I'm **Access Guards AI**, trained on everything across Access Guards's login anomaly engine, API key integration, 2FA, billing, and security console.\n\nAsk me anything—or click **Talk to Human** anytime if you'd prefer a live security engineer.",
       suggestHumanHandoff: false,
       quickLinks: [
         { label: "View Pricing", href: "/pricing" },
@@ -155,7 +155,7 @@ function runTrainedKnowledgeEngine(
   ) {
     return {
       reply:
-        `AccessGuard offers four subscription plans with Monthly and Yearly billing:\n\n` +
+        `Access Guards offers four subscription plans with Monthly and Yearly billing:\n\n` +
         `• **Starter (1 Slot)**: $${tiers.starter.monthly.amount}/mo or $${tiers.starter.yearly.amount}/yr\n` +
         `• **Pro — Most Popular (2 Slots)**: $${tiers.pro.monthly.amount}/mo or $${tiers.pro.yearly.amount}/yr\n` +
         `• **Business (4 Slots)**: $${tiers.business.monthly.amount}/mo or $${tiers.business.yearly.amount}/yr\n` +
@@ -179,11 +179,11 @@ function runTrainedKnowledgeEngine(
   ) {
     return {
       reply:
-        "Integrating AccessGuard takes a single server-side HTTP POST request whenever a user signs into your app—no bloated client SDK required:\n\n" +
+        "Integrating Access Guards takes a single server-side HTTP POST request whenever a user signs into your app—no bloated client SDK required:\n\n" +
         "1. Add your Admin Console in **Admin Consoles** (`/dashboard/consoles`).\n" +
         "2. Generate your isolated `ag_live_...` key in **API Keys** (`/dashboard/api-keys`).\n" +
         "3. Send `POST /api/ingest/login` with header `x-api-key: ag_live_...` and JSON `{ accountEmail, ipAddress, device }`.\n\n" +
-        "AccessGuard automatically resolves the city, country, and ISP from `ipAddress`, scores the login for anomalies, and returns `{ riskScore, severity, isAnomalous, reasons }`. You can test it live in our **Docs Live API Tester**!",
+        "Access Guards automatically resolves the city, country, and ISP from `ipAddress`, scores the login for anomalies, and returns `{ riskScore, severity, isAnomalous, reasons }`. You can test it live in our **Docs Live API Tester**!",
       suggestHumanHandoff: false,
       quickLinks: [
         { label: "API Docs & Live Tester", href: "/docs#live-tester" },
@@ -221,7 +221,7 @@ function runTrainedKnowledgeEngine(
   ) {
     return {
       reply:
-        "New AccessGuard accounts require email verification before signing in:\n\n" +
+        "New Access Guards accounts require email verification before signing in:\n\n" +
         "1. After signing up at `/signup`, we email a **6-digit verification code** (valid for 15 minutes).\n" +
         "2. Enter the 6-digit code to activate your account and sign straight into your dashboard.\n" +
         "3. If your code expired or didn't arrive, click **Resend Code** on the verification screen (or try signing in at `/login` to trigger the inline verification step).",
@@ -241,7 +241,7 @@ function runTrainedKnowledgeEngine(
   ) {
     return {
       reply:
-        "AccessGuard's real-time anomaly engine evaluates every login across multiple signals:\n\n" +
+        "Access Guards's real-time anomaly engine evaluates every login across multiple signals:\n\n" +
         "• **Impossible Travel**: Flags logins from a different country within a physically impossible time window.\n" +
         "• **Unrecognized IP & Location**: Compares each login against that user's historical IP, city, country, and ISP baseline.\n" +
         "• **Device Fingerprinting & Risky ASNs**: Detects unfamiliar OS/browser combinations, Tor exit nodes, and datacenter proxies.\n" +
@@ -261,7 +261,7 @@ function runTrainedKnowledgeEngine(
   ) {
     return {
       reply:
-        "Here's how billing and cards work in AccessGuard:\n\n" +
+        "Here's how billing and cards work in Access Guards:\n\n" +
         "• **Saved Cards**: Add, remove, or set a default credit/debit card anytime in **Payment Methods** (`/dashboard/payment-methods`). All cards are secured in a PCI-DSS Level 1 encrypted vault.\n" +
         "• **Auto-Renewal**: Active subscriptions renew automatically at the end of each cycle—you can pause or resume auto-renew with one click.\n" +
         "• **Invoices**: View, export CSV, or print PDF receipts for every billing cycle in **Invoices & Billing** (`/dashboard/invoices`).",
@@ -279,7 +279,7 @@ function runTrainedKnowledgeEngine(
   if (/\b(privacy|terms|gdpr|legal|compliance|policy|data retention)\b/.test(q)) {
     return {
       reply:
-        "AccessGuard encrypts all traffic over 256-bit TLS, hashes credentials, never sells customer data, and retains login telemetry strictly according to your plan. You can review our full legal documentation anytime:",
+        "Access Guards encrypts all traffic over 256-bit TLS, hashes credentials, never sells customer data, and retains login telemetry strictly according to your plan. You can review our full legal documentation anytime:",
       suggestHumanHandoff: false,
       quickLinks: [
         { label: "Privacy Policy", href: "/privacy" },
@@ -291,7 +291,7 @@ function runTrainedKnowledgeEngine(
   // 10. Default helpful fallback with human handoff option
   return {
     reply:
-      "I can help you with **AccessGuard** setup, Admin Console API keys, webhook integration, anomaly risk scoring, 2FA & Account Settings, pricing plans, or invoices.\n\nCould you share a bit more detail about what you're looking for—or click **Talk to Human** below to create a support ticket with our engineering team?",
+      "I can help you with **Access Guards** setup, Admin Console API keys, webhook integration, anomaly risk scoring, 2FA & Account Settings, pricing plans, or invoices.\n\nCould you share a bit more detail about what you're looking for—or click **Talk to Human** below to create a support ticket with our engineering team?",
     suggestHumanHandoff: true,
     quickLinks: [
       { label: "Documentation", href: "/docs" },

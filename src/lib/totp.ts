@@ -85,7 +85,7 @@ export function verifyTotpCode(secret: string, inputCode: string): boolean {
 }
 
 export function buildOtpAuthUri(email: string, secret: string): string {
-  const issuer = "AccessGuard";
+  const issuer = "Access Guards";
   const label = encodeURIComponent(`${issuer}:${email}`);
   return `otpauth://totp/${label}?secret=${encodeURIComponent(
     secret

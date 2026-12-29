@@ -174,7 +174,7 @@ export function LandingInteractive({
               </h1>
 
               <p className="animate-hero-2 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                AccessGuard is a dedicated domain security platform. Connect
+                Access Guards is a dedicated domain security platform. Connect
                 your critical domains and expose unusual IP addresses,
                 unexpected countries, and impossible-travel logins before
                 hijacked sessions touch your infrastructure.
@@ -554,7 +554,7 @@ export function LandingInteractive({
                 Detection Engine &amp; Isolated Perimeters
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                See how AccessGuard scores impossible travel, isolates each
+                See how Access Guards scores impossible travel, isolates each
                 domain&apos;s telemetry stream, and surfaces instant triage
                 actions.
               </p>
@@ -700,7 +700,7 @@ export function LandingInteractive({
                 Zero-Trust Architecture &amp; Briefing
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Compare AccessGuard against raw server logs, review our
+                Compare Access Guards against raw server logs, review our
                 encryption controls, and read the technical engineering FAQ.
               </p>
             </div>
@@ -753,7 +753,7 @@ export function LandingInteractive({
                   ms: "12ms",
                   step: "STAGE 02",
                   title: "Geo-IP & ISP Resolved",
-                  desc: "AccessGuard automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
+                  desc: "Access Guards automatically resolves city, country, and network ISP from the IP—no third-party geo SDK required.",
                   accent: "text-[#0b0f17] border-slate-300 bg-slate-100",
                 },
                 {
@@ -961,7 +961,7 @@ export function LandingInteractive({
             </div>
             <p className="text-sm text-slate-600 max-w-md leading-relaxed">
               Passwords leak, cookies get phished, and staff reuse credentials.
-              AccessGuard watches the origin and physics of every sign-in so
+              Access Guards watches the origin and physics of every sign-in so
               stolen access never goes unnoticed.
             </p>
           </div>

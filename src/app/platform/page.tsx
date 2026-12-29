@@ -11,9 +11,9 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
 export const metadata = {
-  title: "Platform & Detection Engine — AccessGuard Domain Security",
+  title: "Platform & Detection Engine — Access Guards Domain Security",
   description:
-    "Explore AccessGuard's isolated multi-domain perimeters, impossible-travel velocity scoring, and real-time alert triage.",
+    "Explore Access Guards's isolated multi-domain perimeters, impossible-travel velocity scoring, and real-time alert triage.",
 };
 
 export default async function PlatformPage() {

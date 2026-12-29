@@ -6,22 +6,22 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
 export const metadata = {
-  title: "Terms & Conditions — AccessGuard Domain Security",
+  title: "Terms & Conditions — Access Guards Domain Security",
   description:
-    "Terms of Service, acceptable use, API key responsibility, and subscription billing terms for AccessGuard.",
+    "Terms of Service, acceptable use, API key responsibility, and subscription billing terms for Access Guards.",
 };
 
 const CLAUSES = [
   {
     title: "1. Acceptance of Terms",
     body: [
-      "By creating an AccessGuard account, accessing the dashboard, or generating an API key, you agree to be bound by these Terms & Conditions and our Privacy Policy. If you do not agree, you must decline and discontinue use of the platform.",
+      "By creating an Access Guards account, accessing the dashboard, or generating an API key, you agree to be bound by these Terms & Conditions and our Privacy Policy. If you do not agree, you must decline and discontinue use of the platform.",
     ],
   },
   {
     title: "2. Authorized Use of Security Monitoring",
     body: [
-      "You represent and warrant that you own or have explicit legal authorization to monitor authentication telemetry for every Admin Console registered under your AccessGuard account.",
+      "You represent and warrant that you own or have explicit legal authorization to monitor authentication telemetry for every Admin Console registered under your Access Guards account.",
       "You agree not to misuse the platform to conduct unauthorized surveillance, violate privacy laws, or transmit malicious payloads to our ingestion endpoints.",
     ],
   },
@@ -42,7 +42,7 @@ const CLAUSES = [
   {
     title: "5. Service Availability & Risk Scoring",
     body: [
-      "AccessGuard provides automated IP geolocation, impossible-travel detection, and risk scoring to assist your security operations. Anomaly scores are advisory signals and should be used alongside your organization's broader authentication and incident-response controls.",
+      "Access Guards provides automated IP geolocation, impossible-travel detection, and risk scoring to assist your security operations. Anomaly scores are advisory signals and should be used alongside your organization's broader authentication and incident-response controls.",
     ],
   },
   {
@@ -54,7 +54,7 @@ const CLAUSES = [
   {
     title: "7. Limitation of Liability",
     body: [
-      "To the maximum extent permitted by law, AccessGuard shall not be liable for indirect, incidental, or consequential damages arising from third-party unauthorized access to your systems or network interruptions outside our reasonable control.",
+      "To the maximum extent permitted by law, Access Guards shall not be liable for indirect, incidental, or consequential damages arising from third-party unauthorized access to your systems or network interruptions outside our reasonable control.",
     ],
   },
 ];
@@ -78,7 +78,7 @@ export default async function TermsPage() {
           </h1>
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
             Please review these Terms &amp; Conditions carefully before using
-            AccessGuard&apos;s security console, telemetry ingestion APIs, and
+            Access Guards&apos;s security console, telemetry ingestion APIs, and
             subscription services.
           </p>
           <div className="text-xs font-mono text-slate-500 pt-1">

@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
 
     return NextResponse.json(
       {
-        error: "Endpoint not found on AccessGuard API.",
+        error: "Endpoint not found on Access Guards API.",
         availableEndpoints: [
           "POST /v1/ingest/login",
           "GET /v1/health",

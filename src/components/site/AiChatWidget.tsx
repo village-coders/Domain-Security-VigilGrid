@@ -78,7 +78,7 @@ export function AiChatWidget({ user }: AiChatWidgetProps) {
       id: "welcome",
       role: "assistant",
       content:
-        "Hi! I'm **AccessGuard AI**. Ask me about Admin Consoles, API key integration, anomaly detection, 2FA, or pricing—or click **Talk to Human** anytime to connect with a live engineer.",
+        "Hi! I'm **Access Guards AI**. Ask me about Admin Consoles, API key integration, anomaly detection, 2FA, or pricing—or click **Talk to Human** anytime to connect with a live engineer.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -231,12 +231,12 @@ export function AiChatWidget({ user }: AiChatWidgetProps) {
             </div>
             <div className="min-w-0">
               <div className="text-sm font-bold leading-tight truncate">
-                {mode === "chat" ? "AccessGuard AI" : "Human Security Support"}
+                {mode === "chat" ? "Access Guards AI" : "Human Security Support"}
               </div>
               <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#c8ff2e] animate-pulse" />
                 {mode === "chat"
-                  ? "Trained on AccessGuard"
+                  ? "Trained on Access Guards"
                   : "Direct Engineer Escalation"}
               </div>
             </div>
@@ -495,7 +495,7 @@ export function AiChatWidget({ user }: AiChatWidgetProps) {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask AccessGuard AI anything..."
+                placeholder="Ask Access Guards AI anything..."
                 className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-[#0b0f17] placeholder-slate-400 focus:bg-white focus:border-[#0b0f17] focus:outline-none"
               />
               <button
@@ -515,7 +515,7 @@ export function AiChatWidget({ user }: AiChatWidgetProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close AccessGuard AI Chat" : "Open AccessGuard AI Chat"}
+        aria-label={open ? "Close Access Guards AI Chat" : "Open Access Guards AI Chat"}
         className="group inline-flex items-center gap-2.5 rounded-full bg-[#0b0f17] text-white pl-4 pr-5 py-3 shadow-[0_14px_34px_-8px_rgba(11,15,23,0.45)] hover:bg-emerald-700 transition-all cursor-pointer border border-white/10"
       >
         <span className="relative flex h-2.5 w-2.5">

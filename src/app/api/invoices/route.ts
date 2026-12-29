@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     const planName =
       typeof body.planName === "string" && body.planName.trim()
         ? body.planName.trim().slice(0, 80)
-        : "AccessGuard Pro — Monthly";
+        : "Access Guards Pro — Monthly";
     const billingPeriod =
       typeof body.billingPeriod === "string" && body.billingPeriod.trim()
         ? body.billingPeriod.trim().slice(0, 80)
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     const notes =
       typeof body.notes === "string"
         ? body.notes.trim().slice(0, 240)
-        : "Generated from AccessGuard Billing Center.";
+        : "Generated from Access Guards Billing Center.";
 
     await connectToDatabase();
 

@@ -6,9 +6,9 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
 export const metadata = {
-  title: "Privacy Policy — AccessGuard Domain Security",
+  title: "Privacy Policy — Access Guards Domain Security",
   description:
-    "How AccessGuard collects, processes, protects, and retains account and login security telemetry data.",
+    "How Access Guards collects, processes, protects, and retains account and login security telemetry data.",
 };
 
 const SECTIONS = [
@@ -16,9 +16,9 @@ const SECTIONS = [
     id: "information-collected",
     title: "1. Information We Collect",
     body: [
-      "Account Information: When you register an AccessGuard workspace, we collect your name, work email address, organization name, and hashed authentication credentials.",
+      "Account Information: When you register an Access Guards workspace, we collect your name, work email address, organization name, and hashed authentication credentials.",
       "Security Telemetry: When your backend sends login events via your Admin Console API key, we process the login account email, source IP address, resolved city/country/ISP metadata, device or browser user-agent, and computed anomaly risk score.",
-      "Billing Information: Payment card details are collected and vaulted directly through our PCI-DSS Level 1 payment processor. AccessGuard never stores full card numbers or CVV codes—only non-sensitive card brand, last 4 digits, expiration date, and vault references for recurring billing.",
+      "Billing Information: Payment card details are collected and vaulted directly through our PCI-DSS Level 1 payment processor. Access Guards never stores full card numbers or CVV codes—only non-sensitive card brand, last 4 digits, expiration date, and vault references for recurring billing.",
     ],
   },
   {
@@ -51,7 +51,7 @@ const SECTIONS = [
     id: "cookies",
     title: "5. Essential Cookies",
     body: [
-      "AccessGuard uses strictly necessary HTTP-only session cookies to keep you signed in and protect against cross-site request forgery. We do not sell your personal information or use invasive third-party advertising trackers.",
+      "Access Guards uses strictly necessary HTTP-only session cookies to keep you signed in and protect against cross-site request forgery. We do not sell your personal information or use invasive third-party advertising trackers.",
     ],
   },
   {
@@ -88,7 +88,7 @@ export default async function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-            AccessGuard is built to protect your infrastructure and your
+            Access Guards is built to protect your infrastructure and your
             users&apos; trust. This policy explains what information we collect,
             how we safeguard it, and the controls available to you.
           </p>

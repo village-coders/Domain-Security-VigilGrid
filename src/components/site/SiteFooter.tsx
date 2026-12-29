@@ -119,7 +119,7 @@ export function SiteFooter() {
       <div className="border-t border-slate-200 bg-white">
         <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-14 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-slate-500">
           <span>
-            © {new Date().getFullYear()} ACCESSGUARD DOMAIN SECURITY. ALL RIGHTS
+            © {new Date().getFullYear()} ACCESS GUARDS DOMAIN SECURITY. ALL RIGHTS
             RESERVED.
           </span>
           <div className="flex items-center gap-5">

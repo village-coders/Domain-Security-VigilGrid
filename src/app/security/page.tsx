@@ -12,9 +12,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SecurityFaq } from "@/components/site/SecurityFaq";
 
 export const metadata = {
-  title: "Security & Architecture — AccessGuard Domain Security",
+  title: "Security & Architecture — Access Guards Domain Security",
   description:
-    "Review AccessGuard's zero-trust defense controls, comparison against raw access logs, and technical security briefing.",
+    "Review Access Guards's zero-trust defense controls, comparison against raw access logs, and technical security briefing.",
 };
 
 export default async function SecurityPage() {
@@ -70,11 +70,11 @@ export default async function SecurityPage() {
               TELEMETRY SPECS
             </div>
             <h2 className="text-3xl font-bold tracking-[-0.025em] text-[#0b0f17]">
-              Why teams replace raw server logs with AccessGuard.
+              Why teams replace raw server logs with Access Guards.
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               Standard access logs tell you what happened weeks after a breach.
-              AccessGuard scores every authentication event against geo-velocity
+              Access Guards scores every authentication event against geo-velocity
               physics as it arrives.
             </p>
             <div className="pt-2">
@@ -96,7 +96,7 @@ export default async function SecurityPage() {
                   <th className="py-4 px-5">Capability</th>
                   <th className="py-4 px-5">Raw Auth Logs</th>
                   <th className="py-4 px-5 text-emerald-700">
-                    AccessGuard Portal
+                    Access Guards Portal
                   </th>
                 </tr>
               </thead>
@@ -163,7 +163,7 @@ export default async function SecurityPage() {
               We inspect login metadata—never user passwords or secrets.
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              AccessGuard is intentionally designed to evaluate risk without
+              Access Guards is intentionally designed to evaluate risk without
               ever touching sensitive authentication secrets, session tokens, or
               private application payloads.
             </p>

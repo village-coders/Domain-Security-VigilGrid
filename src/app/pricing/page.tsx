@@ -260,7 +260,7 @@ export default async function PricingPage() {
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               Every plan includes instant activation, automatic encrypted
-              invoices, and full access to the AccessGuard security console.
+              invoices, and full access to the Access Guards security console.
             </p>
           </div>
 
@@ -288,7 +288,7 @@ export default async function PricingPage() {
               READY TO PROTECT YOUR DOMAINS?
             </div>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
-              Deploy AccessGuard in under two minutes.
+              Deploy Access Guards in under two minutes.
             </h2>
           </div>
           <Link

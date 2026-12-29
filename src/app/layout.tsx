@@ -9,7 +9,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AccessGuard — Domain Security & Geo-IP Login Defense",
+  title: "Access Guards — Domain Security & Geo-IP Login Defense",
   description:
     "Enterprise-grade domain security portal that detects unusual logins from unrecognized IP addresses, foreign locations, and impossible-travel patterns.",
   icons: {

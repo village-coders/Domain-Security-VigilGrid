@@ -103,7 +103,7 @@ export async function ensureInitialInvoices(
     {
       userId,
       invoiceNumber: generateInvoiceNumber(),
-      planName: "AccessGuard Pro — Monthly",
+      planName: "Access Guards Pro — Monthly",
       billingPeriod: `${currentMonthName} (Current Cycle)`,
       issueDate: new Date(now.getFullYear(), now.getMonth(), 1),
       dueDate: new Date(now.getFullYear(), now.getMonth(), 15),
@@ -111,7 +111,7 @@ export async function ensureInitialInvoices(
       currency: "USD",
       items: [
         {
-          description: "AccessGuard Domain Security Workspace (Monthly)",
+          description: "Access Guards Domain Security Workspace (Monthly)",
           quantity: 1,
           unitPrice: 29,
           amount: 29,
@@ -127,12 +127,12 @@ export async function ensureInitialInvoices(
       tax: 0,
       total: 29,
       paymentMethod: "Visa •••• 4242",
-      notes: "Thank you for securing your domains with AccessGuard.",
+      notes: "Thank you for securing your domains with Access Guards.",
     },
     {
       userId,
       invoiceNumber: generateInvoiceNumber(),
-      planName: "AccessGuard Pro — Monthly",
+      planName: "Access Guards Pro — Monthly",
       billingPeriod: prevMonthName,
       issueDate: prevMonthDate,
       dueDate: new Date(now.getFullYear(), now.getMonth() - 1, 15),
@@ -140,7 +140,7 @@ export async function ensureInitialInvoices(
       currency: "USD",
       items: [
         {
-          description: "AccessGuard Domain Security Workspace (Monthly)",
+          description: "Access Guards Domain Security Workspace (Monthly)",
           quantity: 1,
           unitPrice: 29,
           amount: 29,

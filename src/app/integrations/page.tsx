@@ -6,9 +6,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { IntegrationsPlayground } from "@/components/site/IntegrationsPlayground";
 
 export const metadata = {
-  title: "Integrations & Telemetry API — AccessGuard Domain Security",
+  title: "Integrations & Telemetry API — Access Guards Domain Security",
   description:
-    "Connect any authentication backend to AccessGuard with a single REST POST request and per-domain API keys.",
+    "Connect any authentication backend to Access Guards with a single REST POST request and per-domain API keys.",
 };
 
 export default async function IntegrationsPage() {

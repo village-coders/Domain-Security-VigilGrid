@@ -4,9 +4,9 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { DocsClient } from "@/components/site/DocsClient";
 
 export const metadata = {
-  title: "Documentation — AccessGuard Domain Security",
+  title: "Documentation — Access Guards Domain Security",
   description:
-    "Complete developer documentation, REST API reference, key rotation guide, and interactive Live API Tester for AccessGuard.",
+    "Complete developer documentation, REST API reference, key rotation guide, and interactive Live API Tester for Access Guards.",
 };
 
 export default async function DocsPage() {

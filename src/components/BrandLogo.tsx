@@ -26,7 +26,7 @@ export function BrandLogo({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/accessguard-logo.png?v=9"
-          alt="AccessGuard — Domain Security"
+          alt="Access Guards — Domain Security"
           className={`${heightClass} w-auto block object-contain`}
         />
       </div>

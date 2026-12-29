@@ -165,10 +165,10 @@ export async function POST(request: NextRequest) {
       },
       {
         sender: "system" as const,
-        senderName: "AccessGuard Support",
+        senderName: "Access Guards Support",
         body:
           source === "ai_handoff"
-            ? "Your request has been escalated from AccessGuard AI to a human security engineer. We'll respond here shortly."
+            ? "Your request has been escalated from Access Guards AI to a human security engineer. We'll respond here shortly."
             : "Support ticket created. A human security engineer will review and respond shortly.",
         createdAt: new Date(),
       },

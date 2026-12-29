@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
-    q: "How does AccessGuard detect unusual logins across my domains?",
+    q: "How does Access Guards detect unusual logins across my domains?",
     a: "Every domain you register builds an isolated per-account behavioral baseline in our encrypted audit ledger. When a login arrives, our scoring engine compares the IP address, city, country, device fingerprint, and elapsed time since the previous session to detect unrecognized IPs, foreign locations, and physically impossible travel.",
   },
   {
@@ -17,12 +17,12 @@ const FAQ_ITEMS = [
     a: "Yes. Click the rotate icon on any domain card or Generate New Key inside the Integrate modal to immediately issue a fresh ag_live key and revoke the previous one.",
   },
   {
-    q: "Does AccessGuard ever see my users' passwords or session tokens?",
+    q: "Does Access Guards ever see my users' passwords or session tokens?",
     a: "Never. Your backend authenticates the user first and sends only minimal telemetry (accountEmail, ipAddress, and device). Passwords, MFA codes, and session cookies never leave your infrastructure.",
   },
   {
     q: "What if my server doesn't have IP geolocation set up?",
-    a: "You don't need a geo-IP library. When you send only accountEmail and ipAddress to /api/ingest/login, AccessGuard automatically resolves the city, country, country code, and network ISP server-side before scoring.",
+    a: "You don't need a geo-IP library. When you send only accountEmail and ipAddress to /api/ingest/login, Access Guards automatically resolves the city, country, country code, and network ISP server-side before scoring.",
   },
   {
     q: "How is my portal authentication and audit telemetry protected?",

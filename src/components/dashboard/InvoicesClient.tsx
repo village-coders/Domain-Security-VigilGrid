@@ -71,7 +71,7 @@ export function InvoicesClient({
   const [toast, setToast] = useState<string | null>(null);
 
   // Create form state
-  const [planName, setPlanName] = useState("AccessGuard Pro — Monthly");
+  const [planName, setPlanName] = useState("Access Guards Pro — Monthly");
   const [billingPeriod, setBillingPeriod] = useState(
     new Date().toLocaleString("en-US", { month: "short", year: "numeric" })
   );
@@ -699,7 +699,7 @@ export function InvoicesClient({
                 <div className="space-y-2">
                   <BrandLogo size="md" showTagline />
                   <p className="text-xs text-slate-500">
-                    AccessGuard Domain Security Systems
+                    Access Guards Domain Security Systems
                     <br />
                     billing@accessguard.security
                   </p>

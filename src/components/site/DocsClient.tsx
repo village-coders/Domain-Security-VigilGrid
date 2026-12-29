@@ -45,7 +45,7 @@ if (verdict.blocked || verdict.severity === "critical") {
     express: `// Express / Node.js login handler
 app.post("/login", async (req, res) => {
   // 1. Check user credentials
-  // 2. Report login attempt to AccessGuard
+  // 2. Report login attempt to Access Guards
   const response = await fetch("${ingestUrl}", {
     method: "POST",
     headers: {
@@ -243,7 +243,7 @@ export function DocsClient({ isAuthenticated }: DocsClientProps) {
             01 // QUICKSTART
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#0b0f17]">
-            AccessGuard Developer Documentation
+            Access Guards Developer Documentation
           </h1>
           <p className="text-base text-slate-600 leading-relaxed max-w-3xl">
             Integrate real-time unusual login detection, automatic IP

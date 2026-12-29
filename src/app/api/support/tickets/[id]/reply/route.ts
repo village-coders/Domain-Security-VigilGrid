@@ -98,7 +98,7 @@ export async function POST(
           requesterName: ticket.requesterName,
           ticketNumber: ticket.ticketNumber,
           subject: ticket.subject,
-          adminName: adminSession?.name || "AccessGuard Support",
+          adminName: adminSession?.name || "Access Guards Support",
           replyBody: message,
         }).catch(() => {});
       } else {
