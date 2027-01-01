@@ -16,13 +16,7 @@ export function BrandLogo({
 
   return (
     <div className="inline-flex flex-col items-start select-none">
-      <div
-        className={
-          inverted
-            ? "inline-flex items-center rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm"
-            : "inline-flex items-center"
-        }
-      >
+      <div className="inline-flex items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/accessguard-logo.png?v=9"

@@ -19,6 +19,10 @@ export async function getLiveBillingSettings() {
       yearlyPrice:
         doc?.tiers?.starter?.yearlyPrice ??
         DEFAULT_TIER_PRICING.starter.yearlyPrice,
+      freeTrialDays:
+        doc?.tiers?.starter?.freeTrialDays ??
+        DEFAULT_TIER_PRICING.starter.freeTrialDays ??
+        0,
     },
     pro: {
       monthlyPrice:
@@ -29,6 +33,10 @@ export async function getLiveBillingSettings() {
         doc?.tiers?.pro?.yearlyPrice ??
         doc?.yearlyPrice ??
         DEFAULT_TIER_PRICING.pro.yearlyPrice,
+      freeTrialDays:
+        doc?.tiers?.pro?.freeTrialDays ??
+        DEFAULT_TIER_PRICING.pro.freeTrialDays ??
+        0,
     },
     business: {
       monthlyPrice:
@@ -37,6 +45,10 @@ export async function getLiveBillingSettings() {
       yearlyPrice:
         doc?.tiers?.business?.yearlyPrice ??
         DEFAULT_TIER_PRICING.business.yearlyPrice,
+      freeTrialDays:
+        doc?.tiers?.business?.freeTrialDays ??
+        DEFAULT_TIER_PRICING.business.freeTrialDays ??
+        0,
     },
     enterprise: {
       monthlyPrice:
@@ -45,6 +57,10 @@ export async function getLiveBillingSettings() {
       yearlyPrice:
         doc?.tiers?.enterprise?.yearlyPrice ??
         DEFAULT_TIER_PRICING.enterprise.yearlyPrice,
+      freeTrialDays:
+        doc?.tiers?.enterprise?.freeTrialDays ??
+        DEFAULT_TIER_PRICING.enterprise.freeTrialDays ??
+        0,
     },
   };
 

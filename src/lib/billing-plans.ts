@@ -36,6 +36,7 @@ export function calculateExtraSlotsCharge(
 export interface TierPricePair {
   monthlyPrice: number;
   yearlyPrice: number;
+  freeTrialDays?: number;
 }
 
 export type TierPricingMap = Record<PlanTierKey, TierPricePair>;
@@ -59,6 +60,7 @@ export interface TierPlanBundle {
   tier: PlanTierKey;
   name: string;
   slotLimit: number;
+  freeTrialDays: number;
   tagline: string;
   badge?: string;
   highlighted?: boolean;
@@ -72,18 +74,22 @@ export const DEFAULT_TIER_PRICING: TierPricingMap = {
   starter: {
     monthlyPrice: 49,
     yearlyPrice: 588,
+    freeTrialDays: 0,
   },
   pro: {
     monthlyPrice: 84,
     yearlyPrice: 1008,
+    freeTrialDays: 0,
   },
   business: {
     monthlyPrice: 129,
     yearlyPrice: 1548,
+    freeTrialDays: 0,
   },
   enterprise: {
     monthlyPrice: 160,
     yearlyPrice: 1920,
+    freeTrialDays: 0,
   },
 };
 
@@ -232,10 +238,16 @@ export function buildBillingTiers(
     const p = pricing[tier] || DEFAULT_TIER_PRICING[tier];
     const pair = buildCyclePair(tier, meta.name, p.monthlyPrice, p.yearlyPrice);
 
+    const cleanTrialDays = Math.min(
+      365,
+      Math.max(0, Math.floor(Number(p.freeTrialDays) || 0))
+    );
+
     result[tier] = {
       tier,
       name: meta.name,
       slotLimit: TIER_SLOT_LIMITS[tier],
+      freeTrialDays: cleanTrialDays,
       tagline: meta.tagline,
       badge: meta.badge,
       highlighted: meta.highlighted,

@@ -53,6 +53,7 @@ export function SubscribePlanModal({
     useState<BillingCycleKey>(initialCycle);
   const [step, setStep] = useState<"plans" | "card">("plans");
   const [chargingSaved, setChargingSaved] = useState(false);
+  const [startingTrial, setStartingTrial] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
@@ -63,6 +64,31 @@ export function SubscribePlanModal({
   const totalAmount = Number((plan.amount + extraCost).toFixed(2));
   const defaultCard =
     savedCards.find((c) => c.isDefault) || savedCards[0] || null;
+
+  async function handleStartFreeTrial() {
+    setError(null);
+    setStartingTrial(true);
+    try {
+      const res = await fetch("/api/subscriptions/start-trial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planTier: selectedTier,
+          billingCycle: selectedCycle,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to start free trial.");
+        return;
+      }
+      onSubscribed(data.subscription);
+    } catch {
+      setError("Network error while starting free trial.");
+    } finally {
+      setStartingTrial(false);
+    }
+  }
 
   async function handlePayWithSavedCard() {
     if (!defaultCard) return;
@@ -235,6 +261,20 @@ export function SubscribePlanModal({
                           </span>
                         </div>
 
+                        {b.freeTrialDays > 0 && (
+                          <div className="mt-2">
+                            <span
+                              className={`inline-block text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
+                                active
+                                  ? "bg-[#c8ff2e] text-[#0b0f17]"
+                                  : "bg-emerald-100 text-emerald-800"
+                              }`}
+                            >
+                              {b.freeTrialDays}-Day Free Trial
+                            </span>
+                          </div>
+                        )}
+
                         <p
                           className={`mt-2.5 text-xs leading-snug ${
                             active ? "text-slate-300" : "text-slate-600"
@@ -290,12 +330,30 @@ export function SubscribePlanModal({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {bundle.freeTrialDays > 0 && (
+                    <button
+                      type="button"
+                      disabled={startingTrial || chargingSaved}
+                      onClick={handleStartFreeTrial}
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      {startingTrial ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <>
+                          Start {bundle.freeTrialDays}-Day Free Trial ($0 Today)
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  )}
+
                   {defaultCard ? (
                     <>
                       <button
                         type="button"
-                        disabled={chargingSaved}
+                        disabled={chargingSaved || startingTrial}
                         onClick={handlePayWithSavedCard}
                         className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
                       >
@@ -320,10 +378,19 @@ export function SubscribePlanModal({
                     <button
                       type="button"
                       onClick={() => setStep("card")}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#0b0f17] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                      className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                        bundle.freeTrialDays > 0
+                          ? "border border-slate-300 bg-white text-[#0b0f17] hover:border-[#0b0f17]"
+                          : "bg-[#0b0f17] text-white hover:bg-emerald-700"
+                      }`}
                     >
-                      Continue to Payment — ${totalAmount}/
-                      {selectedCycle === "yearly" ? "yr" : "mo"}
+                      {bundle.freeTrialDays > 0
+                        ? `Pay Now — $${totalAmount}/${
+                            selectedCycle === "yearly" ? "yr" : "mo"
+                          }`
+                        : `Continue to Payment — $${totalAmount}/${
+                            selectedCycle === "yearly" ? "yr" : "mo"
+                          }`}
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}

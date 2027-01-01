@@ -186,6 +186,20 @@ export function PricingSection({
                         </span>
                       )}
                     </div>
+
+                    {!compact && bundle.freeTrialDays > 0 && (
+                      <div className="mt-2.5">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider ${
+                            isHighlighted
+                              ? "bg-[#c8ff2e]/15 text-[#c8ff2e] border border-[#c8ff2e]/30"
+                              : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                          }`}
+                        >
+                          {bundle.freeTrialDays}-Day Free Trial Included
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Features List */}
@@ -224,7 +238,11 @@ export function PricingSection({
                         : "bg-[#0b0f17] text-white hover:bg-emerald-700"
                     }`}
                   >
-                    {isAuthenticated ? `Choose ${bundle.name}` : bundle.ctaLabel}
+                    {!compact && bundle.freeTrialDays > 0
+                      ? `Start ${bundle.freeTrialDays}-Day Free Trial`
+                      : isAuthenticated
+                        ? `Choose ${bundle.name}`
+                        : bundle.ctaLabel}
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>

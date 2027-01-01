@@ -17,6 +17,7 @@ export interface IUser extends Document {
   termsVersion?: string;
   selectedPlanTier?: "starter" | "pro" | "business" | "enterprise" | null;
   extraSlots: number;
+  hasUsedTrial?: boolean;
   paypalCustomerId?: string;
   resetPasswordTokenHash?: string | null;
   resetPasswordExpiresAt?: Date | null;
@@ -104,6 +105,10 @@ const UserSchema = new Schema<IUser>(
       type: Number,
       default: 0,
       min: 0,
+    },
+    hasUsedTrial: {
+      type: Boolean,
+      default: false,
     },
     paypalCustomerId: {
       type: String,

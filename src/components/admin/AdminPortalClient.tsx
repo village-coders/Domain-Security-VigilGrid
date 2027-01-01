@@ -205,23 +205,32 @@ export function AdminPortalClient({
 
   // Pricing editor
   const [tierInputs, setTierInputs] = useState<
-    Record<PlanTierKey, { monthlyPrice: string; yearlyPrice: string }>
+    Record<
+      PlanTierKey,
+      { monthlyPrice: string; yearlyPrice: string; freeTrialDays: string }
+    >
   >({
     starter: {
       monthlyPrice: String(initialPricing.tierPricing.starter.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.starter.yearlyPrice),
+      freeTrialDays: String(initialPricing.tierPricing.starter.freeTrialDays ?? 0),
     },
     pro: {
       monthlyPrice: String(initialPricing.tierPricing.pro.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.pro.yearlyPrice),
+      freeTrialDays: String(initialPricing.tierPricing.pro.freeTrialDays ?? 0),
     },
     business: {
       monthlyPrice: String(initialPricing.tierPricing.business.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.business.yearlyPrice),
+      freeTrialDays: String(initialPricing.tierPricing.business.freeTrialDays ?? 0),
     },
     enterprise: {
       monthlyPrice: String(initialPricing.tierPricing.enterprise.monthlyPrice),
       yearlyPrice: String(initialPricing.tierPricing.enterprise.yearlyPrice),
+      freeTrialDays: String(
+        initialPricing.tierPricing.enterprise.freeTrialDays ?? 0
+      ),
     },
   });
   const [lastUpdatedBy, setLastUpdatedBy] = useState(initialPricing.updatedBy);
@@ -241,6 +250,10 @@ export function AdminPortalClient({
         yearlyPrice:
           Number(tierInputs.starter.yearlyPrice) ||
           initialPricing.tierPricing.starter.yearlyPrice,
+        freeTrialDays: Math.max(
+          0,
+          Math.floor(Number(tierInputs.starter.freeTrialDays) || 0)
+        ),
       },
       pro: {
         monthlyPrice:
@@ -249,6 +262,10 @@ export function AdminPortalClient({
         yearlyPrice:
           Number(tierInputs.pro.yearlyPrice) ||
           initialPricing.tierPricing.pro.yearlyPrice,
+        freeTrialDays: Math.max(
+          0,
+          Math.floor(Number(tierInputs.pro.freeTrialDays) || 0)
+        ),
       },
       business: {
         monthlyPrice:
@@ -257,6 +274,10 @@ export function AdminPortalClient({
         yearlyPrice:
           Number(tierInputs.business.yearlyPrice) ||
           initialPricing.tierPricing.business.yearlyPrice,
+        freeTrialDays: Math.max(
+          0,
+          Math.floor(Number(tierInputs.business.freeTrialDays) || 0)
+        ),
       },
       enterprise: {
         monthlyPrice:
@@ -265,6 +286,10 @@ export function AdminPortalClient({
         yearlyPrice:
           Number(tierInputs.enterprise.yearlyPrice) ||
           initialPricing.tierPricing.enterprise.yearlyPrice,
+        freeTrialDays: Math.max(
+          0,
+          Math.floor(Number(tierInputs.enterprise.freeTrialDays) || 0)
+        ),
       },
     };
     return buildBillingTiers(parsed);
@@ -381,18 +406,34 @@ export function AdminPortalClient({
             starter: {
               monthlyPrice: Number(tierInputs.starter.monthlyPrice),
               yearlyPrice: Number(tierInputs.starter.yearlyPrice),
+              freeTrialDays: Math.max(
+                0,
+                Math.floor(Number(tierInputs.starter.freeTrialDays) || 0)
+              ),
             },
             pro: {
               monthlyPrice: Number(tierInputs.pro.monthlyPrice),
               yearlyPrice: Number(tierInputs.pro.yearlyPrice),
+              freeTrialDays: Math.max(
+                0,
+                Math.floor(Number(tierInputs.pro.freeTrialDays) || 0)
+              ),
             },
             business: {
               monthlyPrice: Number(tierInputs.business.monthlyPrice),
               yearlyPrice: Number(tierInputs.business.yearlyPrice),
+              freeTrialDays: Math.max(
+                0,
+                Math.floor(Number(tierInputs.business.freeTrialDays) || 0)
+              ),
             },
             enterprise: {
               monthlyPrice: Number(tierInputs.enterprise.monthlyPrice),
               yearlyPrice: Number(tierInputs.enterprise.yearlyPrice),
+              freeTrialDays: Math.max(
+                0,
+                Math.floor(Number(tierInputs.enterprise.freeTrialDays) || 0)
+              ),
             },
           },
         }),
@@ -1351,6 +1392,7 @@ export function AdminPortalClient({
                                   setTierInputs((prev) => ({
                                     ...prev,
                                     [tierKey]: {
+                                      ...prev[tierKey],
                                       monthlyPrice: raw,
                                       yearlyPrice: autoYearly,
                                     },
@@ -1390,6 +1432,65 @@ export function AdminPortalClient({
                                 }
                                 className="w-full rounded-xl border border-slate-300 bg-white pl-7 pr-3 py-2 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
                               />
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5 pt-2 border-t border-slate-200">
+                            <div className="flex items-center justify-between gap-2">
+                              <label
+                                htmlFor={`${tierKey}-trial`}
+                                className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600"
+                              >
+                                Free Trial (Days)
+                              </label>
+                              {bundle.freeTrialDays > 0 && (
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                  {bundle.freeTrialDays}D FREE
+                                </span>
+                              )}
+                            </div>
+                            <input
+                              id={`${tierKey}-trial`}
+                              type="number"
+                              min="0"
+                              max="365"
+                              step="1"
+                              value={inputs.freeTrialDays}
+                              onChange={(e) =>
+                                setTierInputs((prev) => ({
+                                  ...prev,
+                                  [tierKey]: {
+                                    ...prev[tierKey],
+                                    freeTrialDays: e.target.value,
+                                  },
+                                }))
+                              }
+                              placeholder="0 (No free trial)"
+                              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm font-bold text-[#0b0f17] focus:border-[#0b0f17] focus:outline-none"
+                            />
+                            <div className="flex flex-wrap items-center gap-1">
+                              {[0, 7, 14, 30].map((days) => (
+                                <button
+                                  key={days}
+                                  type="button"
+                                  onClick={() =>
+                                    setTierInputs((prev) => ({
+                                      ...prev,
+                                      [tierKey]: {
+                                        ...prev[tierKey],
+                                        freeTrialDays: String(days),
+                                      },
+                                    }))
+                                  }
+                                  className={`rounded-md border px-2 py-0.5 text-[10px] font-mono font-bold transition-colors cursor-pointer ${
+                                    Number(inputs.freeTrialDays || 0) === days
+                                      ? "border-[#0b0f17] bg-[#0b0f17] text-white"
+                                      : "border-slate-300 bg-white text-slate-600 hover:border-[#0b0f17]"
+                                  }`}
+                                >
+                                  {days === 0 ? "None" : `${days}d`}
+                                </button>
+                              ))}
                             </div>
                           </div>
                         </div>

@@ -4,6 +4,7 @@ import { DEFAULT_TIER_PRICING } from "@/lib/billing-plans";
 export interface ITierPriceSubdoc {
   monthlyPrice: number;
   yearlyPrice: number;
+  freeTrialDays?: number;
 }
 
 export interface IBillingSettings extends Document {
@@ -26,6 +27,7 @@ const TierPriceSchema = new Schema<ITierPriceSubdoc>(
   {
     monthlyPrice: { type: Number, required: true, min: 1 },
     yearlyPrice: { type: Number, required: true, min: 1 },
+    freeTrialDays: { type: Number, default: 0, min: 0, max: 365 },
   },
   { _id: false }
 );

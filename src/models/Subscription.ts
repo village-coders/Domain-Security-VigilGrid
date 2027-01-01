@@ -12,6 +12,8 @@ export interface ISubscription extends Document {
   amount: number;
   currency: string;
   status: SubscriptionStatus;
+  isTrial?: boolean;
+  trialEndsAt?: Date | null;
   autoRenew: boolean;
   paymentMethodId?: Types.ObjectId | null;
   lastOrderId?: string;
@@ -58,6 +60,14 @@ const SubscriptionSchema = new Schema<ISubscription>(
       type: String,
       enum: ["active", "past_due", "canceled"],
       default: "active",
+    },
+    isTrial: {
+      type: Boolean,
+      default: false,
+    },
+    trialEndsAt: {
+      type: Date,
+      default: null,
     },
     autoRenew: {
       type: Boolean,

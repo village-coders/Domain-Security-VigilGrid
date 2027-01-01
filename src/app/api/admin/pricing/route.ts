@@ -53,6 +53,8 @@ export async function PATCH(request: NextRequest) {
 
         const m = Number(input.monthlyPrice);
         const y = Number(input.yearlyPrice);
+        const rawTrial =
+          input.freeTrialDays !== undefined ? Number(input.freeTrialDays) : 0;
 
         if (!Number.isFinite(m) || m < 1 || m > 100000) {
           return NextResponse.json(
@@ -72,9 +74,19 @@ export async function PATCH(request: NextRequest) {
           );
         }
 
+        if (!Number.isFinite(rawTrial) || rawTrial < 0 || rawTrial > 365) {
+          return NextResponse.json(
+            {
+              error: `${tier.toUpperCase()} free trial days must be between 0 and 365.`,
+            },
+            { status: 400 }
+          );
+        }
+
         nextPricing[tier] = {
           monthlyPrice: Number(m.toFixed(2)),
           yearlyPrice: Number(y.toFixed(2)),
+          freeTrialDays: Math.floor(rawTrial),
         };
       }
     } else if (
